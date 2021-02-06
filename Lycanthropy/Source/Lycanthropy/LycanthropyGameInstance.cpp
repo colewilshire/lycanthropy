@@ -126,7 +126,7 @@ void ULycanthropyGameInstance::OnCreateSessionComplete(FName SessionName, bool S
 	UWorld* World = GetWorld();	//Get world object
 	if (!ensure(World != nullptr)) return;	//Protection from world pointer being null causing editor crash
 
-	World->ServerTravel("/Game/ThirdPersonCPP/Maps/ThirdPersonExampleMap?listen");
+	World->ServerTravel("/Game/Maps/Lobby?listen");
 }
 
 void ULycanthropyGameInstance::OnDestroySessionComplete(FName SessionName, bool Success)
