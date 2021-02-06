@@ -1,0 +1,1 @@
+"C:\Program Files\Epic Games\UE_4.26\Engine\Binaries\Win64\UE4Editor.exe" "C:\Users\colew\OneDrive\Documents\School\Game Programming II\Unreal Projects\lycanthropy\Lycanthropy\Lycanthropy.uproject" -game -nosteam -log
