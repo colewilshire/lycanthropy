@@ -9,6 +9,8 @@
 #include "GameFramework/Controller.h"
 #include "GameFramework/SpringArmComponent.h"
 
+#include "LycanthropyGameInstance.h"
+
 //////////////////////////////////////////////////////////////////////////
 // ALycanthropyCharacter
 
@@ -74,6 +76,9 @@ void ALycanthropyCharacter::SetupPlayerInputComponent(class UInputComponent* Pla
 
 	// VR headset functionality
 	PlayerInputComponent->BindAction("ResetVR", IE_Pressed, this, &ALycanthropyCharacter::OnResetVR);
+
+	// Call In Game Menu
+	PlayerInputComponent->BindAction("OpenInGameMenu", IE_Pressed, this, &ALycanthropyCharacter::OpenInGameMenu);
 }
 
 
@@ -137,4 +142,12 @@ void ALycanthropyCharacter::MoveRight(float Value)
 		// add movement in that direction
 		AddMovementInput(Direction, Value);
 	}
+}
+
+//Opens in-game menu
+void ALycanthropyCharacter::OpenInGameMenu()
+{
+	ULycanthropyGameInstance* GameInstance = Cast<ULycanthropyGameInstance>(this->GetGameInstance());
+	if (!ensure(GameInstance != nullptr)) return;
+	GameInstance->InGameLoadMenu();
 }
