@@ -14,6 +14,9 @@
 //////////////////////////////////////////////////////////////////////////
 // ALycanthropyCharacter
 
+const float MAX_WALK_SPEED = 600.0f;
+const float MAX_SPRINT_SPEED = MAX_WALK_SPEED * 1.5;
+
 ALycanthropyCharacter::ALycanthropyCharacter()
 {
 	// Set size for collision capsule
@@ -33,6 +36,7 @@ ALycanthropyCharacter::ALycanthropyCharacter()
 	GetCharacterMovement()->RotationRate = FRotator(0.0f, 540.0f, 0.0f); // ...at this rotation rate
 	GetCharacterMovement()->JumpZVelocity = 600.f;
 	GetCharacterMovement()->AirControl = 0.2f;
+	GetCharacterMovement()->MaxWalkSpeed = MAX_WALK_SPEED;
 
 	// Create a camera boom (pulls in towards the player if there is a collision)
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
@@ -79,6 +83,10 @@ void ALycanthropyCharacter::SetupPlayerInputComponent(class UInputComponent* Pla
 
 	// Call In Game Menu
 	PlayerInputComponent->BindAction("OpenInGameMenu", IE_Pressed, this, &ALycanthropyCharacter::OpenInGameMenu);
+
+	// Bind sprinting to shift
+	PlayerInputComponent->BindAction("StartSprinting", IE_Pressed, this, &ALycanthropyCharacter::StartSprinting);
+	PlayerInputComponent->BindAction("StopSprinting", IE_Released, this, &ALycanthropyCharacter::StopSprinting);
 }
 
 
@@ -150,4 +158,16 @@ void ALycanthropyCharacter::OpenInGameMenu()
 	ULycanthropyGameInstance* GameInstance = Cast<ULycanthropyGameInstance>(this->GetGameInstance());
 	if (!ensure(GameInstance != nullptr)) return;
 	GameInstance->InGameLoadMenu();
+}
+
+//Increases max walk speed
+void ALycanthropyCharacter::StartSprinting()
+{
+	GetCharacterMovement()->MaxWalkSpeed = MAX_SPRINT_SPEED;
+}
+
+//Return to regular max speed
+void ALycanthropyCharacter::StopSprinting()
+{
+	GetCharacterMovement()->MaxWalkSpeed = MAX_WALK_SPEED;
 }

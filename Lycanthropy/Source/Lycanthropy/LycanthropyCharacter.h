@@ -58,8 +58,14 @@ protected:
 	/** Handler for when a touch input stops. */
 	void TouchStopped(ETouchIndex::Type FingerIndex, FVector Location);
 
-	//Oepns in-game menu
+	//Opens in-game menu
 	void OpenInGameMenu();
+
+	//Increase max walk speed
+	void StartSprinting();
+
+	//Set max walk speed to default
+	void StopSprinting();
 
 protected:
 	// APawn interface
