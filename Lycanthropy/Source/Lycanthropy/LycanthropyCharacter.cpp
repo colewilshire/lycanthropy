@@ -10,6 +10,7 @@
 #include "GameFramework/SpringArmComponent.h"
 
 #include "LycanthropyGameInstance.h"
+#include "Weapon.h"
 
 //////////////////////////////////////////////////////////////////////////
 // ALycanthropyCharacter
@@ -62,6 +63,13 @@ void ALycanthropyCharacter::SetupPlayerInputComponent(class UInputComponent* Pla
 	check(PlayerInputComponent);
 	PlayerInputComponent->BindAction("Jump", IE_Pressed, this, &ACharacter::Jump);
 	PlayerInputComponent->BindAction("Jump", IE_Released, this, &ACharacter::StopJumping);
+	
+	PlayerInputComponent->BindAction("OpenInGameMenu", IE_Pressed, this, &ALycanthropyCharacter::OpenInGameMenu); // Call In Game Menu
+	
+	PlayerInputComponent->BindAction("StartSprinting", IE_Pressed, this, &ALycanthropyCharacter::StartSprinting); // Bind sprinting to pressing shift
+	PlayerInputComponent->BindAction("StopSprinting", IE_Released, this, &ALycanthropyCharacter::StopSprinting); // Bind stop sprinting to lifting off shift
+
+	PlayerInputComponent->BindAction("Attack", IE_Pressed, this, &ALycanthropyCharacter::Attack); // Bind attack to left mouse click
 
 	PlayerInputComponent->BindAxis("MoveForward", this, &ALycanthropyCharacter::MoveForward);
 	PlayerInputComponent->BindAxis("MoveRight", this, &ALycanthropyCharacter::MoveRight);
@@ -80,15 +88,24 @@ void ALycanthropyCharacter::SetupPlayerInputComponent(class UInputComponent* Pla
 
 	// VR headset functionality
 	PlayerInputComponent->BindAction("ResetVR", IE_Pressed, this, &ALycanthropyCharacter::OnResetVR);
-
-	// Call In Game Menu
-	PlayerInputComponent->BindAction("OpenInGameMenu", IE_Pressed, this, &ALycanthropyCharacter::OpenInGameMenu);
-
-	// Bind sprinting to shift
-	PlayerInputComponent->BindAction("StartSprinting", IE_Pressed, this, &ALycanthropyCharacter::StartSprinting);
-	PlayerInputComponent->BindAction("StopSprinting", IE_Released, this, &ALycanthropyCharacter::StopSprinting);
 }
 
+void ALycanthropyCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	//Set starting health
+	Health = MaxHealth;
+
+	//Spawn weapon from character
+	Weapon = GetWorld()->SpawnActor<AWeapon>(WeaponClass);
+
+	//Attach weapon mesh to socket
+	Weapon->AttachToComponent(GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, TEXT("HeadSocket"));
+
+	//Set owner of weapon
+	Weapon->SetOwner(this);
+}
 
 void ALycanthropyCharacter::OnResetVR()
 {
@@ -121,6 +138,17 @@ void ALycanthropyCharacter::LookUpAtRate(float Rate)
 {
 	// calculate delta for this frame from the rate information
 	AddControllerPitchInput(Rate * BaseLookUpRate * GetWorld()->GetDeltaSeconds());
+}
+
+float ALycanthropyCharacter::TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser)
+{
+	float DamageToApply = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);	//Call parent implementation of method first, as to not completely override its functionality
+	DamageToApply = FMath::Min(Health, DamageToApply);	//Do not allow health to fall below 0
+	Health -= DamageToApply;
+
+	UE_LOG(LogTemp, Warning, TEXT("Health left %F"), Health);
+
+	return DamageToApply;
 }
 
 void ALycanthropyCharacter::MoveForward(float Value)
@@ -170,4 +198,10 @@ void ALycanthropyCharacter::StartSprinting()
 void ALycanthropyCharacter::StopSprinting()
 {
 	GetCharacterMovement()->MaxWalkSpeed = MAX_WALK_SPEED;
+}
+
+void ALycanthropyCharacter::Attack()
+{
+	//Attack using weapon
+	Weapon->Attack();
 }
