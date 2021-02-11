@@ -34,6 +34,10 @@ public:
 	//Damage-handling
 	float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController *EventInstigator, AActor *DamageCauser) override;
 
+	//Tells whether or not a character is dead. A pure blueprint node has no execution pin
+	UFUNCTION(BlueprintPure)
+	bool IsDead() const;
+
 protected:
 	//Call when character is spawned
 	void BeginPlay() override;

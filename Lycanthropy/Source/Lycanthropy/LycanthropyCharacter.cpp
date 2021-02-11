@@ -151,6 +151,11 @@ float ALycanthropyCharacter::TakeDamage(float DamageAmount, struct FDamageEvent 
 	return DamageToApply;
 }
 
+bool ALycanthropyCharacter::IsDead() const
+{
+	return Health <= 0;
+}
+
 void ALycanthropyCharacter::MoveForward(float Value)
 {
 	if ((Controller != nullptr) && (Value != 0.0f))
