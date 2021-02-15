@@ -99,9 +99,11 @@ private:
 	AWeapon* Weapon;
 
 	UPROPERTY(EditDefaultsOnly)
-	float MaxHealth = 100;
+	float MaxHealth = 100.0f;
 
 	UPROPERTY(VisibleAnywhere)
 	float Health;
+
+	UAnimSequence* Anim;
 };
 

@@ -35,7 +35,7 @@ private:
 	USkeletalMeshComponent* Mesh;
 
 	UPROPERTY(EditAnywhere)
-	float MaxRange = 100;	//About 1 meter
+	float MaxRange = 300.0f;	//About 3 meters
 
 	UPROPERTY(EditAnywhere)
 	float Damage = 10.0f;

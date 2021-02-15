@@ -34,8 +34,11 @@ void AWeapon::Attack()
 	FRotator Rotation;
 	//OwnerController->GetActorEyesViewPoint(Location, Rotation);
 	OwnerController->GetPlayerViewPoint(Location, Rotation);
+	Location.X += 350;	//Makes camera's logical position just barely sticking out of the front of the model
 
 	FVector End = Location + Rotation.Vector() * MaxRange;
+	//FVector End = Location * MaxRange;
+	//FVector End = Rotation.Vector() * MaxRange;
 
 	FHitResult Hit;
 	bool bSuccess = GetWorld()->LineTraceSingleByChannel(Hit, Location, End, ECollisionChannel::ECC_GameTraceChannel1);
@@ -66,4 +69,3 @@ void AWeapon::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 
 }
-
