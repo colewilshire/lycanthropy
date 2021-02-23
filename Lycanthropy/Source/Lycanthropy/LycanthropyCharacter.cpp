@@ -8,6 +8,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "Net/UnrealNetwork.h"
+#include "Engine/Engine.h"
 
 #include "LycanthropyGameInstance.h"
 #include "Weapon.h"
@@ -49,6 +51,10 @@ ALycanthropyCharacter::ALycanthropyCharacter()
 	FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName); // Attach the camera to the end of the boom and let the boom adjust to match the controller orientation
 	FollowCamera->bUsePawnControlRotation = false; // Camera does not rotate relative to arm
+
+	//Initialize the player's Health
+	MaxHealth = 100.0f;
+	CurrentHealth = MaxHealth;
 
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named MyCharacter (to avoid direct content references in C++)
@@ -95,7 +101,7 @@ void ALycanthropyCharacter::BeginPlay()
 	Super::BeginPlay();
 
 	//Set starting health
-	Health = MaxHealth;
+	CurrentHealth = MaxHealth;
 
 	//Spawn weapon from character
 	Weapon = GetWorld()->SpawnActor<AWeapon>(WeaponClass);
@@ -140,20 +146,73 @@ void ALycanthropyCharacter::LookUpAtRate(float Rate)
 	AddControllerPitchInput(Rate * BaseLookUpRate * GetWorld()->GetDeltaSeconds());
 }
 
+//////////////////////////////////////////////////////////////////////////
+// Replicated Properties
+
+void ALycanthropyCharacter::GetLifetimeReplicatedProps(TArray <FLifetimeProperty> & OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	//Replicate current health
+	DOREPLIFETIME(ALycanthropyCharacter, CurrentHealth);
+}
+
+void ALycanthropyCharacter::OnHealthUpdate()
+{
+	//Client-specific functionality
+	if (IsLocallyControlled())
+	{
+		FString healthMessage = FString::Printf(TEXT("You now have %f health remainging."), CurrentHealth);
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue, healthMessage);
+
+		if (CurrentHealth <= 0)
+		{
+			FString deathMessage = FString::Printf(TEXT("You have been killed."));
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, deathMessage);
+		}
+	}
+
+	//SeverSpecificFunctionality
+	if (GetLocalRole() == ROLE_Authority)
+	{
+		FString healthMessage = FString::Printf(TEXT("%s now has %f health remaining."), *GetFName().ToString(), CurrentHealth);
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue, healthMessage);
+	}
+
+	//Functions that occur on all machines. 
+	/*
+		Any special functionality that should occur as a result of damage or death should be placed here.
+	*/
+}
+
+void ALycanthropyCharacter::OnRep_CurrentHealth()
+{
+	OnHealthUpdate();
+}
+
+void ALycanthropyCharacter::SetCurrentHealth(float healthValue)
+{
+	if (GetLocalRole() == ROLE_Authority)
+	{
+		CurrentHealth = FMath::Clamp(healthValue, 0.0f, MaxHealth);
+		OnHealthUpdate();
+	}
+}
+
 float ALycanthropyCharacter::TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser)
 {
 	float DamageToApply = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);	//Call parent implementation of method first, as to not completely override its functionality
-	DamageToApply = FMath::Min(Health, DamageToApply);	//Do not allow health to fall below 0
-	Health -= DamageToApply;
+	DamageToApply = FMath::Min(CurrentHealth, DamageToApply);	//Do not allow health to fall below 0
+	CurrentHealth -= DamageToApply;
 
-	UE_LOG(LogTemp, Warning, TEXT("Health left %F"), Health);
+	UE_LOG(LogTemp, Warning, TEXT("Health left %F"), CurrentHealth);
 
 	return DamageToApply;
 }
 
 bool ALycanthropyCharacter::IsDead() const
 {
-	return Health <= 0;
+	return CurrentHealth <= 0;
 }
 
 void ALycanthropyCharacter::MoveForward(float Value)

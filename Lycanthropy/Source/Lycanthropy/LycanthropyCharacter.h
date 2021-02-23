@@ -20,6 +20,8 @@ class ALycanthropyCharacter : public ACharacter
 	/** Follow camera */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera, meta = (AllowPrivateAccess = "true"))
 	class UCameraComponent* FollowCamera;
+
+
 public:
 	ALycanthropyCharacter();
 
@@ -31,7 +33,22 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category=Camera)
 	float BaseLookUpRate;
 
+	/** Property replication for multiplayer*/
+	void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	/** Response to health being updated. Called on the server immediately after modification, and on clients in response to a RepNotify*/
+	void OnHealthUpdate();
+
+	//Getter for max health
+	UFUNCTION(BlueprintPure, Category="Health")
+	FORCEINLINE float GetMaxHealth() const { return CurrentHealth; }
+
+	//Setter for Current Health. Clamps value between 0 and MaxHealth, and calls OnHealthUpdate. Should only be called on server
+	UFUNCTION(BlueprintCallable, Category = "Health")
+	void SetCurrentHealth(float healthValue);
+
 	//Damage-handling
+	UFUNCTION(BlueprintCallable, Category = "Health")
 	float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController *EventInstigator, AActor *DamageCauser) override;
 
 	//Tells whether or not a character is dead. A pure blueprint node has no execution pin
@@ -78,6 +95,18 @@ protected:
 	//Set max walk speed to default
 	void StopSprinting();
 
+	//Max health
+	UPROPERTY(EditDefaultsOnly, Category = "Health")
+	float MaxHealth;
+
+	//Current Health
+	UPROPERTY(ReplicatedUsing = OnRep_CurrentHealth)
+	float CurrentHealth;
+
+	//RepNotify for changes made to current health
+	UFUNCTION()
+	void OnRep_CurrentHealth();
+
 protected:
 	// APawn interface
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
@@ -97,12 +126,6 @@ private:
 
 	UPROPERTY()
 	AWeapon* Weapon;
-
-	UPROPERTY(EditDefaultsOnly)
-	float MaxHealth = 100.0f;
-
-	UPROPERTY(VisibleAnywhere)
-	float Health;
 
 	UAnimSequence* Anim;
 };
