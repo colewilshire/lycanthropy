@@ -4,6 +4,9 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+
+#include "weapon.h"
+
 #include "LycanthropyCharacter.generated.h"
 
 class AWeapon;
@@ -54,6 +57,12 @@ public:
 	//Tells whether or not a character is dead. A pure blueprint node has no execution pin
 	UFUNCTION(BlueprintPure)
 	bool IsDead() const;
+
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = Player)
+	AWeapon* Weapon;
+
+	UFUNCTION(BlueprintPure, Category = Player)
+	EWeaponState GetWeaponState();
 
 protected:
 	//Call when character is spawned
@@ -123,10 +132,5 @@ private:
 
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<AWeapon> WeaponClass;
-
-	UPROPERTY()
-	AWeapon* Weapon;
-
-	UAnimSequence* Anim;
 };
 

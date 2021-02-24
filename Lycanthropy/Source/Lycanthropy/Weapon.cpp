@@ -5,22 +5,116 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "DrawDebugHelpers.h"
 
+#include "Kismet/GameplayStatics.h"
+#include "Particles/ParticleSystem.h"
+#include "PhysicalMaterials/PhysicalMaterial.h"
+#include "TimerManager.h"
+#include "Sound/SoundCue.h"
+#include "Animation/AnimMontage.h"
+#include "Net/UnrealNetwork.h"
+#include "Components/BoxComponent.h"
+
+#include "LycanthropyCharacter.h"
+
+//Draw debug hit detection lines
+static int32 DebugWeaponDrawing = 1;
+FAutoConsoleVariableRef CVARDebugWeaponDrawing(
+	TEXT("MELEE.DebugWeapons"),
+	DebugWeaponDrawing,
+	TEXT("Draw Debug Lines for Weapons"),
+	ECVF_Cheat);
+
 // Sets default values
 AWeapon::AWeapon()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
+	SetReplicates(true);
 
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	SetRootComponent(Root);
 
 	Mesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Mesh"));
 	Mesh->SetupAttachment(Root);
+
+	Mesh->OnComponentBeginOverlap.AddDynamic(this, &AWeapon::OnBeginOverlap);
+
+
+
+	static ConstructorHelpers::FObjectFinder<UAnimSequence> anim(TEXT("AnimSequence'/Game/WereWolf_Armored/Animation_MannequinSkeleton/Anim_WereWolf_Armored_ES_Attack_Bite.Anim_WereWolf_Armored_ES_Attack_Bite'"));
+	Anim = anim.Object;
+}
+
+/*OnBeginOverlap
+Called when our weapon overlaps with something else ( in our case with another weapon)
+In the case of 1H Weapons ( using Melee Weapon Shield  class ), It will bind the overlap event to the
+Shield Skeletal mesh component, rather than the weapon
+for weapons that use the Melee Weapon Class it will use the Weapon Mesh Skeletal mesh component
+*/
+void AWeapon::OnBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	FHitResult HitData;
+	FCollisionQueryParams Params;
+	FCollisionShape SphereCollision = FCollisionShape::MakeSphere(12.0f);
+	FCollisionObjectQueryParams ObjParams;
+	FVector WTraceStart;
+	FVector WTraceEnd;
+	ObjParams.AddObjectTypesToQuery(ECollisionChannel::ECC_GameTraceChannel1);
+}
+
+void AWeapon::OnEndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
+{
+
+}
+
+/*SetWeaponState
+
+Sets the weapon state to the given enum
+Also plays the appropiate animation montage based on the state
+mostly used for changes in the blocking state
+this is ALWAYS run on the server
+*/
+void AWeapon::SetWeaponState(EWeaponState NewWeaponState)
+{
+	ALycanthropyCharacter* Character = Cast<ALycanthropyCharacter>(GetOwner());
+	if (Character == nullptr) return;
+	EWeaponState OldWeaponState = WeaponState;
+	WeaponState = NewWeaponState;
+
+	//If our state is none, then stop tracing
+	if (NewWeaponState == EWeaponState::WS_None)
+	{
+		bPerformTracing = false;
+	}
+
+	//Blocking handling goes here
+}
+
+/*CanSwingWeapon
+
+returns true if the player can swing the weapon
+Add the conditions that you require for the player to swing his weapon here!
+By default the player must not be swinging, or blocking
+*/
+bool AWeapon::CanSwingWeapon()
+{
+	//If we are not swinging already
+	if (bCurrentlySwinging == false && (WeaponState != EWeaponState::WS_BlockBreak || WeaponState != EWeaponState::WS_Blocking))
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, TEXT("We can swing."));
+		return true;
+	}
+
+	else {
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("We cannot swing."));
+		return false;
+	}
 }
 
 //Deal damage and play attack animation
 void AWeapon::Attack()
 {
+	/*
 	UE_LOG(LogTemp, Warning, TEXT("You've attacked."));
 
 	//Get controller of Weapon's owning actor
@@ -54,6 +148,158 @@ void AWeapon::Attack()
 			HitActor->TakeDamage(Damage, DamageEvent, OwnerController, this);
 		}
 	}
+	*/
+
+	//Get controller of Weapon's owning actor
+	//APawn* OwnerPawn = Cast<APawn>(GetOwner());	//Cast owner to Pawn, as the Weapon doesn't know it's owner type
+	//if (OwnerPawn == nullptr) return;
+	ALycanthropyCharacter* Character = Cast<ALycanthropyCharacter>(GetOwner());
+	if (Character == nullptr) return;
+
+	//Only run if we are the client and not the server
+	if (GetLocalRole() < ROLE_Authority)
+	{
+		//If our weapon state is swinging
+		if (WeaponState == EWeaponState::WS_Swinging)
+		{
+			//Disable the tracing process
+			bPerformTracing = false;
+
+			//Empty hit character list
+			EnemiesHitOnThisSwing.Empty();
+
+			//Empty world actors hit list
+			ActorsHitOnThisSwing.Empty();
+		}
+
+		if (WeaponState == EWeaponState::WS_None)
+		{
+			ActorsHitOnThisSwing.Empty();
+		}
+
+		return;
+	}
+
+	if (CanSwingWeapon())
+	{
+		if (GetLocalRole() == ROLE_Authority)
+		{
+			//If we come here from not swinging
+			if (WeaponState == EWeaponState::WS_None)
+			{
+				//Set weapon state to swinging
+				SetWeaponState(EWeaponState::WS_Swinging);
+			}
+
+			switch (WeaponState)
+			{
+			case EWeaponState::WS_Swinging:
+				if (GetLocalRole() == ROLE_Authority)
+				{
+					//Disable tracing
+					bPerformTracing = false;
+
+					//Force it to replicate
+					ForceNetUpdate();
+
+					//Play the swing montage on its first section
+					//OwnerPawn->MulticastPlayAnimMontage(WeaponSwingsMontage, 1.0f, "Default");
+					
+					//bool bLoop = false;
+					//Character->GetMesh()->PlayAnimation(Anim, bLoop);
+
+					Character->PlayAnimMontage(WeaponSwingsMontage, 1.0f, "Default");
+
+					//Emppty hit lists
+					EnemiesHitOnThisSwing.Empty();
+					ActorsHitOnThisSwing.Empty();
+
+					//Set ourself as currently swinging'
+					bCurrentlySwinging = true;
+					break;
+				}
+
+			case EWeaponState::WS_None:
+				break;
+			}
+
+			//if we are swinging
+			if (bCurrentlySwinging)
+			{
+				//play the sword swing sound
+				//Char->MulticastPlayReplicatedSound(false, SwordSwingSound);
+			}
+		}
+	}
+}
+
+/*ToggleTracing
+
+Toggles tracing for both the client and the server based on the role of whoever called the function
+*/
+void AWeapon::ToggleTracing()
+{
+	/*As the client*/
+	if (GetLocalRole() < ROLE_Authority)
+	{
+		//
+		if (bPerformTracing == true)
+		{
+			bPerformTracing = false;
+			return;
+		}
+		if (bPerformTracing == false)
+		{
+			bPerformTracing = true;
+			return;
+		}
+	}
+
+	if (bPerformTracing == true)
+	{
+		bPerformTracing = false;
+		return;
+	}
+	if (bPerformTracing == false)
+	{
+		bPerformTracing = true;
+		return;
+	}
+
+}
+
+/*IsSwinging
+returns true if the player is currently swinging, false if he is not swinging or has initiated a swing
+*/
+bool AWeapon::IsSwinging()
+{
+	if (WeaponState == EWeaponState::WS_Swinging || WeaponState == EWeaponState::WS_HeavySwing || WeaponState == EWeaponState::WS_Reversal)
+	{
+		return true;
+	}
+
+	return false;
+}
+
+void AWeapon::AttackEnd()
+{
+	//we have fully blended out and are out of the swing
+	//so set our state back to none
+	if (GetLocalRole() < ROLE_Authority)
+	{
+		//Empty our enemy hit list
+		EnemiesHitOnThisSwing.Empty();
+
+		//Stop tracing
+		bPerformTracing = false;
+		return;
+	}
+
+	//Runs on server
+	SetWeaponState(EWeaponState::WS_None);
+	bPerformTracing = false;
+	bCurrentlySwinging = false;
+	EnemiesHitOnThisSwing.Empty();
 }
 
 // Called when the game starts or when spawned
@@ -68,4 +314,18 @@ void AWeapon::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+}
+
+void AWeapon::OnRep_HitTrace()
+{
+	//PlayImpactEffects(HitTraceInfo.FXToPlay, HitTraceInfo.HitLocation);
+}
+
+void AWeapon::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME_CONDITION(AWeapon, HitTraceInfo, COND_SkipOwner);
+	DOREPLIFETIME_CONDITION(AWeapon, bCurrentlySwinging, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(AWeapon, WeaponState, COND_OwnerOnly);
 }

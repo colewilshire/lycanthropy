@@ -269,3 +269,13 @@ void ALycanthropyCharacter::Attack()
 	//Attack using weapon
 	Weapon->Attack();
 }
+
+EWeaponState ALycanthropyCharacter::GetWeaponState()
+{
+	if (Weapon)
+	{
+		return Weapon->WeaponState;
+	}
+
+	return EWeaponState::WS_None;
+}
