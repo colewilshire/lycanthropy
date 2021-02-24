@@ -69,6 +69,20 @@ public:
 	UFUNCTION(BlueprintCallable, Category = Weapon)
 	void AttackEnd();
 
+	//Server-Sided function, begins the weapon swing logic ( animation, tracing, etc )
+	UFUNCTION(Server, Reliable, WithValidation)
+	void ServerAttack();
+
+	//Server sided function, allows clients to deal damage
+	UFUNCTION(Server, Reliable, WithValidation)
+	void ServerDealDamage(APawn* DamageInstigator, AActor* ActorToDmg, float Dmg, FHitResult HitInfo);
+
+	//Check to see if an enemy has been hurt yet during this attack
+	bool CheckHurtEnemies(ACharacter* HurtChar);
+
+	//Check to see if an actor has been hurt yet during this attack
+	bool CheckHurtActors(AActor* HurtActor);
+
 	/*Holds the current state of the weapon ( Swinging, Reversal, Heavy Swing, Blocking etc)*/
 	UPROPERTY(Replicated, BlueprintReadOnly)
 	EWeaponState WeaponState;
@@ -76,7 +90,24 @@ public:
 	//Used to change state of weapon
 	void SetWeaponState(EWeaponState NewWeaponState);
 
+	//Whether or not character can swing weapon
 	bool CanSwingWeapon();
+
+	/*Damage type to use when dealing damage*/
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Weapon)
+	TSubclassOf<UDamageType> DamageType;
+
+	/* Normal Swing damage*/
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Weapon)
+	float NormalSwingDamage;
+
+	/*Heavy swing damage*/
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Weapon)
+	float HeavySwingDamage;
+
+	/*amount of traces to perform each swing*/
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Weapon)
+	float TracesPerSwing;
 
 	//Whether or not tracing should be performed
 	UPROPERTY(BlueprintReadWrite, Category = Weapon)
@@ -97,6 +128,18 @@ public:
 	UFUNCTION()
 	void OnEndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Traces)
+	FName SocketStartName;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Traces)
+	FName SocketEndName;
+
+	FVector TraceStart;
+	FVector TraceEnd;
+	FVector StartSockEnd;
+	FVector EndSockEnd;
+	FVector LastFrameStartSockEnd;
+	FVector LastFrameEndSockEnd;
+
 	UPROPERTY()
 	TArray<ACharacter*> EnemiesHitOnThisSwing;
 
@@ -105,7 +148,16 @@ public:
 
 	bool IsSwinging();
 
+	UFUNCTION(BlueprintImplementableEvent, Category = Weapon)
+	void OnHit(FHitResult HitInf);
+
 	void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	UPROPERTY(VisibleAnywhere, Category = Weapon)
+	USceneComponent* Root;
+
+	UPROPERTY(VisibleAnywhere, Category = Weapon)
+	USkeletalMeshComponent* Mesh;
 
 protected:
 	// Called when the game starts or when spawned
@@ -122,17 +174,11 @@ public:
 	virtual void Tick(float DeltaTime) override;
 
 private:
-	UPROPERTY(VisibleAnywhere, Category = Weapon)
-	USceneComponent* Root;
+	//UPROPERTY(EditAnywhere)
+	//float MaxRange = 3000.0f;	//About 30 meters
 
-	UPROPERTY(VisibleAnywhere, Category = Weapon)
-	USkeletalMeshComponent* Mesh;
+	//UPROPERTY(EditAnywhere)
+	//float Damage = 10.0f;
 
-	UPROPERTY(EditAnywhere)
-	float MaxRange = 3000.0f;	//About 30 meters
-
-	UPROPERTY(EditAnywhere)
-	float Damage = 10.0f;
-
-	UAnimSequence* Anim;
+	//UAnimSequence* Anim;
 };
