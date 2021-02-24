@@ -96,12 +96,10 @@ bool AWeapon::CanSwingWeapon()
 	//If we are not swinging already
 	if (bCurrentlySwinging == false && (WeaponState != EWeaponState::WS_BlockBreak || WeaponState != EWeaponState::WS_Blocking))
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, TEXT("We can swing."));
 		return true;
 	}
 
 	else {
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("We cannot swing."));
 		return false;
 	}
 }
@@ -316,18 +314,15 @@ bool AWeapon::CheckHurtEnemies(ACharacter* HurtChar)
 
 	i = EnemiesHitOnThisSwing.Find(HurtChar);
 
-	if (EnemiesHitOnThisSwing[i]->IsValidLowLevel())
+	if (i != INDEX_NONE)
 	{
 		return false;
 	}
-
 	else
 	{
 		EnemiesHitOnThisSwing.Add(HurtChar);
-		return true;
 	}
 
-	EnemiesHitOnThisSwing.Add(HurtChar);
 	return true;
 }
 
@@ -372,7 +367,7 @@ void AWeapon::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	int i;
+	//int i;
 	FHitResult HitData(ForceInit);
 	FHitResult MeshHitData(ForceInit);
 	APawn* MyOwner = Cast<APawn>(GetOwner());
@@ -415,7 +410,7 @@ void AWeapon::Tick(float DeltaTime)
 		}
 
 
-		for (i = 0; i < TracesPerSwing; i++)
+		for (int i = 0; i < TracesPerSwing; i++)
 		{
 			TraceStart = FMath::Lerp(StartSockEnd, EndSockEnd, i / TracesPerSwing);
 			TraceEnd = FMath::Lerp(LastFrameStartSockEnd, LastFrameEndSockEnd, i / TracesPerSwing);

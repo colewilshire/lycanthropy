@@ -52,7 +52,6 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Animations)
 	class UAnimMontage* WeaponEquipMontage;
 
-
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Animations)
 	class UAnimMontage* WeaponBlockMontage;
 
