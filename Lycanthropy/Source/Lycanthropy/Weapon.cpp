@@ -107,142 +107,19 @@ bool AWeapon::CanSwingWeapon()
 //Deal damage and play attack animation
 void AWeapon::Attack()
 {
-	ALycanthropyCharacter* Character = Cast<ALycanthropyCharacter>(GetOwner());
-	if (Character == nullptr) return;
-
-	/*
-	//Only run if we are the client and not the server
-	if (GetLocalRole() != ROLE_Authority)
-	{
-		//if we can swing
-		if (CanSwingWeapon())
-		{
-			//If our state is swinging
-			if (WeaponState == EWeaponState::WS_Swinging)
-			{
-				//Then disable the tracing process
-				bPerformTracing = false;
-				//Empty the hit character list
-				EnemiesHitOnThisSwing.Empty();
-				//And the world actors hit list
-				ActorsHitOnThisSwing.Empty();
-			}
-
-			if (WeaponState == EWeaponState::WS_None)
-			{
-				ActorsHitOnThisSwing.Empty();
-			}
-		}
-
-		ServerAttack();
-		return;
-	}
-	*/
-
-	if (CanSwingWeapon())
-	{
-		if (GetLocalRole() == ROLE_Authority)
-		{
-			//If we come here from not swinging
-			if (WeaponState == EWeaponState::WS_None)
-			{
-				//Set weapon state to swinging
-				SetWeaponState(EWeaponState::WS_Swinging);
-			}
-
-			switch (WeaponState)
-			{
-			case EWeaponState::WS_Swinging:
-				if (GetLocalRole() == ROLE_Authority)
-				{
-					//Disable tracing
-					bPerformTracing = false;
-
-					//Force it to replicate
-					ForceNetUpdate();
-
-					//Play the swing montage on its first section
-					//OwnerPawn->MulticastPlayAnimMontage(WeaponSwingsMontage, 1.0f, "Default");
-					
-					//bool bLoop = false;
-					//Character->GetMesh()->PlayAnimation(Anim, bLoop);
-
-					//Character->PlayAnimMontage(WeaponSwingsMontage, 1.0f, "Default");
-					Character->MulticastPlayAnimMontage(WeaponSwingsMontage, 1.0f, "Default");
-
-					//Emppty hit lists
-					EnemiesHitOnThisSwing.Empty();
-					ActorsHitOnThisSwing.Empty();
-
-					//Set ourself as currently swinging
-					bCurrentlySwinging = true;
-					break;
-				}
-
-			case EWeaponState::WS_None:
-				break;
-			}
-
-			//if we are swinging
-			if (bCurrentlySwinging)
-			{
-				//play the sword swing sound
-				//Char->MulticastPlayReplicatedSound(false, SwordSwingSound);
-			}
-		}
-	}
-}
-
-void AWeapon::Atk()
-{
 	ALycanthropyCharacter* AttackingCharacter = Cast<ALycanthropyCharacter>(GetOwner());
 	if (!ensure(AttackingCharacter != nullptr)) return;
 
-	AWeapon* AttackingWeapon = AttackingCharacter->Weapon;
+	AWeapon* AttackingWeapon = AttackingCharacter->ActiveWeapon;
 	if (!ensure(AttackingWeapon != nullptr)) return;
-
-	/*
-	if (GetLocalRole() != ROLE_Authority)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, "Client attack");
-		ServerAttack();
-		return;
-	}
-	*/
 
 	//Only run this if we are not the server
 	if (GetLocalRole() != ROLE_Authority)
 	{
-		/*
-		GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("Local role is not authority"));
-		//if we can swing
-		if (CanSwingWeapon())
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("I can swing my weapon"));
-			//If our state is swinging
-			if (WeaponState == EWeaponState::WS_Swinging)
-			{
-				GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("Weapon is swinging"));
-				//Then disable the tracing process
-				bPerformTracing = false;
-				//Empty the hit character list
-				EnemiesHitOnThisSwing.Empty();
-				//And the world actors hit list
-				ActorsHitOnThisSwing.Empty();
-
-				ServerAttack();
-			}
-
-			if (WeaponState == EWeaponState::WS_None)
-			{
-				ActorsHitOnThisSwing.Empty();
-			}
-		}
-		*/
 		ServerAttack();
 	}
-	
 
+	//Have server play animation and perform hit detection
 	if (GetLocalRole() == ROLE_Authority)
 	{
 		if (CanSwingWeapon())
@@ -351,8 +228,7 @@ void AWeapon::AttackEnd()
 
 void AWeapon::ServerAttack_Implementation()
 {
-	GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, TEXT("ServerAttack Called"));
-	Atk();
+	Attack();
 }
 
 bool AWeapon::ServerAttack_Validate()

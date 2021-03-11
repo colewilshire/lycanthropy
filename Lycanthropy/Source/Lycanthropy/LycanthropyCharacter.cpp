@@ -76,7 +76,9 @@ void ALycanthropyCharacter::SetupPlayerInputComponent(class UInputComponent* Pla
 	PlayerInputComponent->BindAction("StartSprinting", IE_Pressed, this, &ALycanthropyCharacter::StartSprinting); // Bind sprinting to pressing shift
 	PlayerInputComponent->BindAction("StopSprinting", IE_Released, this, &ALycanthropyCharacter::StopSprinting); // Bind stop sprinting to lifting off shift
 
-	PlayerInputComponent->BindAction("Attack", IE_Pressed, this, &ALycanthropyCharacter::Attack); // Bind attack to left mouse click
+	PlayerInputComponent->BindAction("LeftClawAttack", IE_Pressed, this, &ALycanthropyCharacter::LeftClawAttack); // Bind left claw attack to left mouse click
+	PlayerInputComponent->BindAction("RightClawAttack", IE_Pressed, this, &ALycanthropyCharacter::RightClawAttack); // Bind right claw attack to right mouse click
+	PlayerInputComponent->BindAction("BiteAttack", IE_Pressed, this, &ALycanthropyCharacter::BiteAttack); // Bind bite attack to middle mouse click
 
 	PlayerInputComponent->BindAxis("MoveForward", this, &ALycanthropyCharacter::MoveForward);
 	PlayerInputComponent->BindAxis("MoveRight", this, &ALycanthropyCharacter::MoveRight);
@@ -105,7 +107,7 @@ void ALycanthropyCharacter::BeginPlay()
 	CurrentHealth = MaxHealth;
 
 	//Spawn default weapon
-	SpawnWeapon();
+	SpawnWeapons();
 
 	if (GetLocalRole() == ROLE_Authority)
 	{
@@ -117,17 +119,32 @@ void ALycanthropyCharacter::BeginPlay()
 	}
 }
 
-void ALycanthropyCharacter::SpawnWeapon()
+void ALycanthropyCharacter::SpawnWeapons()
 {
-
-	//Spawn weapon from character
-	Weapon = GetWorld()->SpawnActor<AWeapon>(WeaponClass);
-
+	//SpawnLeftClawWeapon
+	LeftClawWeapon = GetWorld()->SpawnActor<AWeapon>(LeftClawWeaponClass);
 	//Attach weapon mesh to socket
-	Weapon->AttachToComponent(GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, TEXT("HeadSocket"));
-
+	LeftClawWeapon->AttachToComponent(GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, TEXT("LeftClawSocket"));
 	//Set spawning character as owner
-	Weapon->SetOwner(this);
+	LeftClawWeapon->SetOwner(this);
+
+	//Spawn Right Claw Weapon
+	RightClawWeapon = GetWorld()->SpawnActor<AWeapon>(RightClawWeaponClass);
+	//Attach weapon mesh to socket
+	RightClawWeapon->AttachToComponent(GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, TEXT("RightClawSocket"));
+	//Set spawning character as owner
+	RightClawWeapon->SetOwner(this);
+
+	//Spawn Bite Weapon
+	BiteWeapon = GetWorld()->SpawnActor<AWeapon>(BiteWeaponClass);
+	//Attach weapon mesh to socket
+	BiteWeapon->AttachToComponent(GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, TEXT("HeadSocket"));
+	//Set spawning character as owner
+	BiteWeapon->SetOwner(this);
+
+	//Set default active weapon
+	ActiveWeapon = LeftClawWeapon;
+	ActiveWeapon->WeaponState = EWeaponState::WS_None;
 
 	/*
 	//Set owner of weapon
@@ -200,7 +217,7 @@ void ALycanthropyCharacter::GetLifetimeReplicatedProps(TArray <FLifetimeProperty
 
 	//Replicate current health
 	DOREPLIFETIME(ALycanthropyCharacter, CurrentHealth);
-	DOREPLIFETIME(ALycanthropyCharacter, Weapon);
+	DOREPLIFETIME(ALycanthropyCharacter, ActiveWeapon);
 }
 
 void ALycanthropyCharacter::MulticastPlayAnimMontage_Implementation(class UAnimMontage* AnimMontage, float InPlayRate, FName StartSectionName)
@@ -326,27 +343,80 @@ void ALycanthropyCharacter::StopSprinting()
 	GetCharacterMovement()->MaxWalkSpeed = MAX_WALK_SPEED;
 }
 
-void ALycanthropyCharacter::Attack()
+void ALycanthropyCharacter::LeftClawAttack()
 {
-	//ServerSetWeaponOwner(Weapon, this);
-	if (Weapon->GetLocalRole() == ROLE_Authority)
+	//Check for another currently active attack
+	if (GetWeaponState() == EWeaponState::WS_None)
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, TEXT("Authority"));
+		//Set active weapon to left claw weapon
+		ActiveWeapon = LeftClawWeapon;
+
+		//DEBUG Authority
+		if (ActiveWeapon->GetLocalRole() == ROLE_Authority)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, TEXT("Authority"));
+		}
+		if (ActiveWeapon->GetLocalRole() != ROLE_Authority)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("Client"));
+		}
+
+		//Attack using weapon
+		ActiveWeapon->Attack();
 	}
-	if (Weapon->GetLocalRole() != ROLE_Authority)
+}
+
+void ALycanthropyCharacter::RightClawAttack()
+{
+	//Check for another currently active attack
+	if (GetWeaponState() == EWeaponState::WS_None)
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("Client"));
+		//Set active weapon to rght claw weapon
+		ActiveWeapon = RightClawWeapon;
+
+		//DEBUG Authority
+		if (ActiveWeapon->GetLocalRole() == ROLE_Authority)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, TEXT("Authority"));
+		}
+		if (ActiveWeapon->GetLocalRole() != ROLE_Authority)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("Client"));
+		}
+
+		//Attack using weapon
+		ActiveWeapon->Attack();
 	}
-	GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Green, TEXT("Character called to attack"));
-	//Attack using weapon
-	Weapon->Atk();
+}
+
+void ALycanthropyCharacter::BiteAttack()
+{
+	//Check for another currently active attack
+	if (GetWeaponState() == EWeaponState::WS_None)
+	{
+		//Set active weapon to chosen bite weapon
+		ActiveWeapon = BiteWeapon;
+
+		//DEBUG Authority
+		if (ActiveWeapon->GetLocalRole() == ROLE_Authority)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, TEXT("Authority"));
+		}
+		if (ActiveWeapon->GetLocalRole() != ROLE_Authority)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("Client"));
+		}
+
+		//Attack using weapon
+		ActiveWeapon->Attack();
+	}
 }
 
 EWeaponState ALycanthropyCharacter::GetWeaponState()
 {
-	if (Weapon)
+	if (ActiveWeapon)
 	{
-		return Weapon->WeaponState;
+		return ActiveWeapon->WeaponState;
 	}
 
 	return EWeaponState::WS_None;

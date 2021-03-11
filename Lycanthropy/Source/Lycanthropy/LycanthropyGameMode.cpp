@@ -32,9 +32,9 @@ void ALycanthropyGameMode::ReparentWeapons()
 		{
 			//Rechild their Weapon, if it exists
 			ALycanthropyCharacter* WeaponOwner = Cast<ALycanthropyCharacter>(ActorArray[i]);
-			if (WeaponOwner->Weapon != nullptr)
+			if (WeaponOwner->ActiveWeapon != nullptr)
 			{
-				WeaponOwner->Weapon->SetOwner(WeaponOwner);
+				WeaponOwner->ActiveWeapon->SetOwner(WeaponOwner);
 			}
 		}
 	}

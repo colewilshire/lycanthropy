@@ -60,7 +60,7 @@ public:
 	void SetCurrentHealth(float healthValue);
 
 	//Spawn weapon
-	void SpawnWeapon();
+	void SpawnWeapons();
 
 	//PRC call from client to ask server to change weapon owner to client
 	UFUNCTION(Server, Reliable, WithValidation)
@@ -75,17 +75,19 @@ public:
 	bool IsDead() const;
 
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = Player)
-	AWeapon* Weapon;
+	AWeapon* ActiveWeapon;
+
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = Player)
+	AWeapon* LeftClawWeapon;
+
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = Player)
+	AWeapon* RightClawWeapon;
+
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = Player)
+	AWeapon* BiteWeapon;
 
 	UFUNCTION(BlueprintPure, Category = Player)
 	EWeaponState GetWeaponState();
-
-	struct MontageInfo
-	{
-		UAnimMontage* AnimMontage;
-		float InPlayRate;
-		FName StartSectionName;
-	};
 
 protected:
 	//Call when character is spawned
@@ -151,9 +153,17 @@ public:
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 
 private:
-	void Attack();
+	void LeftClawAttack();
+	void RightClawAttack();
+	void BiteAttack();
 
 	UPROPERTY(EditDefaultsOnly)
-	TSubclassOf<AWeapon> WeaponClass;
+	TSubclassOf<AWeapon> LeftClawWeaponClass;
+
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<AWeapon> RightClawWeaponClass;
+
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<AWeapon> BiteWeaponClass;
 };
 

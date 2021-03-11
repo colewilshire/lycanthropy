@@ -64,9 +64,6 @@ public:
 	//Attack
 	void Attack();
 
-	//Atl
-	void Atk();
-
 	/*Called at the end of the swing animation montage, Stops the tracing process and empties the target list*/
 	UFUNCTION(BlueprintCallable, Category = Weapon)
 	void AttackEnd();
