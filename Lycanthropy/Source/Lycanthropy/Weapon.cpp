@@ -107,71 +107,37 @@ bool AWeapon::CanSwingWeapon()
 //Deal damage and play attack animation
 void AWeapon::Attack()
 {
-	/*
-	UE_LOG(LogTemp, Warning, TEXT("You've attacked."));
-
-	//Get controller of Weapon's owning actor
-	APawn* OwnerPawn = Cast<APawn>(GetOwner());	//Cast owner to Pawn, as the Weapon doesn't know it's owner type
-	if (OwnerPawn == nullptr) return;
-	AController* OwnerController = OwnerPawn->GetController();
-	if (OwnerController == nullptr) return;
-
-	//Get viewpoint of Weapon's owning actor
-	FVector Location;
-	FRotator Rotation;
-	//OwnerController->GetActorEyesViewPoint(Location, Rotation);
-	OwnerController->GetPlayerViewPoint(Location, Rotation);
-	Location.X += 350;	//Makes camera's logical position just barely sticking out of the front of the model
-
-	FVector End = Location + Rotation.Vector() * MaxRange;
-	//FVector End = Location * MaxRange;
-	//FVector End = Rotation.Vector() * MaxRange;
-
-	FHitResult Hit;
-	bool bSuccess = GetWorld()->LineTraceSingleByChannel(Hit, Location, End, ECollisionChannel::ECC_GameTraceChannel1);
-	if (bSuccess)
-	{
-		FVector AttackDirection = -Rotation.Vector();
-		DrawDebugPoint(GetWorld(), Hit.Location, 20, FColor::Red, true);
-		
-		AActor* HitActor = Hit.GetActor();
-		if (HitActor != nullptr)
-		{
-			FPointDamageEvent DamageEvent(Damage, Hit, AttackDirection, nullptr);
-			HitActor->TakeDamage(Damage, DamageEvent, OwnerController, this);
-		}
-	}
-	*/
-
-	//Get controller of Weapon's owning actor
-	//APawn* OwnerPawn = Cast<APawn>(GetOwner());	//Cast owner to Pawn, as the Weapon doesn't know it's owner type
-	//if (OwnerPawn == nullptr) return;
 	ALycanthropyCharacter* Character = Cast<ALycanthropyCharacter>(GetOwner());
 	if (Character == nullptr) return;
 
+	/*
 	//Only run if we are the client and not the server
-	if (GetLocalRole() < ROLE_Authority)
+	if (GetLocalRole() != ROLE_Authority)
 	{
-		//If our weapon state is swinging
-		if (WeaponState == EWeaponState::WS_Swinging)
+		//if we can swing
+		if (CanSwingWeapon())
 		{
-			//Disable the tracing process
-			bPerformTracing = false;
+			//If our state is swinging
+			if (WeaponState == EWeaponState::WS_Swinging)
+			{
+				//Then disable the tracing process
+				bPerformTracing = false;
+				//Empty the hit character list
+				EnemiesHitOnThisSwing.Empty();
+				//And the world actors hit list
+				ActorsHitOnThisSwing.Empty();
+			}
 
-			//Empty hit character list
-			EnemiesHitOnThisSwing.Empty();
-
-			//Empty world actors hit list
-			ActorsHitOnThisSwing.Empty();
+			if (WeaponState == EWeaponState::WS_None)
+			{
+				ActorsHitOnThisSwing.Empty();
+			}
 		}
 
-		if (WeaponState == EWeaponState::WS_None)
-		{
-			ActorsHitOnThisSwing.Empty();
-		}
-
+		ServerAttack();
 		return;
 	}
+	*/
 
 	if (CanSwingWeapon())
 	{
@@ -201,13 +167,14 @@ void AWeapon::Attack()
 					//bool bLoop = false;
 					//Character->GetMesh()->PlayAnimation(Anim, bLoop);
 
-					Character->PlayAnimMontage(WeaponSwingsMontage, 1.0f, "Default");
+					//Character->PlayAnimMontage(WeaponSwingsMontage, 1.0f, "Default");
+					Character->MulticastPlayAnimMontage(WeaponSwingsMontage, 1.0f, "Default");
 
 					//Emppty hit lists
 					EnemiesHitOnThisSwing.Empty();
 					ActorsHitOnThisSwing.Empty();
 
-					//Set ourself as currently swinging'
+					//Set ourself as currently swinging
 					bCurrentlySwinging = true;
 					break;
 				}
@@ -221,6 +188,93 @@ void AWeapon::Attack()
 			{
 				//play the sword swing sound
 				//Char->MulticastPlayReplicatedSound(false, SwordSwingSound);
+			}
+		}
+	}
+}
+
+void AWeapon::Atk()
+{
+	ALycanthropyCharacter* AttackingCharacter = Cast<ALycanthropyCharacter>(GetOwner());
+	if (!ensure(AttackingCharacter != nullptr)) return;
+
+	AWeapon* AttackingWeapon = AttackingCharacter->Weapon;
+	if (!ensure(AttackingWeapon != nullptr)) return;
+
+	/*
+	if (GetLocalRole() != ROLE_Authority)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, "Client attack");
+		ServerAttack();
+		return;
+	}
+	*/
+
+	//Only run this if we are not the server
+	if (GetLocalRole() != ROLE_Authority)
+	{
+		/*
+		GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("Local role is not authority"));
+		//if we can swing
+		if (CanSwingWeapon())
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("I can swing my weapon"));
+			//If our state is swinging
+			if (WeaponState == EWeaponState::WS_Swinging)
+			{
+				GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("Weapon is swinging"));
+				//Then disable the tracing process
+				bPerformTracing = false;
+				//Empty the hit character list
+				EnemiesHitOnThisSwing.Empty();
+				//And the world actors hit list
+				ActorsHitOnThisSwing.Empty();
+
+				ServerAttack();
+			}
+
+			if (WeaponState == EWeaponState::WS_None)
+			{
+				ActorsHitOnThisSwing.Empty();
+			}
+		}
+		*/
+		ServerAttack();
+	}
+	
+
+	if (GetLocalRole() == ROLE_Authority)
+	{
+		if (CanSwingWeapon())
+		{
+			//If we come here from not swinging
+			if (WeaponState == EWeaponState::WS_None)
+			{
+				//Set weapon state to swinging
+				SetWeaponState(EWeaponState::WS_Swinging);
+			}
+
+			switch (WeaponState)
+			{
+			case (EWeaponState::WS_Swinging):
+				//Disable tracing
+				bPerformTracing = false;
+
+				//Force it to replicate
+				ForceNetUpdate();
+
+				AttackingCharacter->MulticastPlayAnimMontage(WeaponSwingsMontage, 1.0f, "Default");
+
+				//Emppty hit lists
+				EnemiesHitOnThisSwing.Empty();
+				ActorsHitOnThisSwing.Empty();
+
+				//Set ourself as currently swinging
+				bCurrentlySwinging = true;
+				break;
+
+			case EWeaponState::WS_None:
+				break;
 			}
 		}
 	}
@@ -297,7 +351,8 @@ void AWeapon::AttackEnd()
 
 void AWeapon::ServerAttack_Implementation()
 {
-	Attack();
+	GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, TEXT("ServerAttack Called"));
+	Atk();
 }
 
 bool AWeapon::ServerAttack_Validate()
@@ -453,13 +508,17 @@ void AWeapon::Tick(float DeltaTime)
 									if (MeshHitData.GetActor() && MeshHitData.GetActor()->GetRemoteRole() == ROLE_Authority)
 									{
 										// Notify the server of our hit and apply damage
-										ServerDealDamage(MyOwner, HitActor, DamageToDeal, MeshHitData);
+										GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, TEXT("Telling server to deal damage"));
+										GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue, this->GetOwner()->GetActorLabel());
 
+										ServerDealDamage(MyOwner, HitActor, DamageToDeal, MeshHitData);
 									}
 								}
+
 								//If we are the server
 								if (GetLocalRole() == ROLE_Authority && MyOwner->GetNetMode() != NM_Client)
 								{
+									GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, "Dealing damage");
 									//Simply deal damage
 									UGameplayStatics::ApplyPointDamage(HitActor, DamageToDeal, FVector(0, 0, 0), MeshHitData, MyOwner->GetInstigatorController(), MyOwner, DamageType);
 									//Char->MulticastPlayReplicatedSound(false, ImpactFleshSound);
@@ -524,8 +583,16 @@ void AWeapon::Tick(float DeltaTime)
 
 }
 
-void AWeapon::ServerDealDamage_Implementation(APawn* DamageInstigator, AActor* ActorToDmg, float Damage, FHitResult HitInfo)
+void AWeapon::DealDamage(APawn* DamageInstigator, AActor* ActorToDmg, float Damage, FHitResult HitInfo)
 {
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, "Server responding");
+	FString DamagerName = DamageInstigator->GetActorLabel();
+	FString DamagedActorName = ActorToDmg->GetActorLabel();
+	FString DamageAmount = FString::SanitizeFloat(Damage);
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, DamagerName);
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, DamagedActorName);
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, DamageAmount);
+
 	FHitResult Null;
 	ALycanthropyCharacter* Char = Cast<ALycanthropyCharacter>(DamageInstigator);
 
@@ -542,12 +609,16 @@ void AWeapon::ServerDealDamage_Implementation(APawn* DamageInstigator, AActor* A
 
 	//replicate the flesh hit sound
 	//Char->MulticastPlayReplicatedSound(false, ImpactFleshSound);
+}
 
-
+void AWeapon::ServerDealDamage_Implementation(APawn* DamageInstigator, AActor* ActorToDmg, float Damage, FHitResult HitInfo)
+{
+	DealDamage(DamageInstigator, ActorToDmg, Damage, HitInfo);
 }
 
 bool AWeapon::ServerDealDamage_Validate(APawn* DamageInstigator, AActor* ActorToDmg, float Damage, FHitResult HitInfo)
 {
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, "Request Validated");
 	return true;
 }
 

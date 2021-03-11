@@ -39,6 +39,15 @@ public:
 	/** Property replication for multiplayer*/
 	void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
+	UFUNCTION(NetMulticast, Reliable)
+	void MulticastPlayAnimMontage(class UAnimMontage* AnimMontage, float InPlayRate, FName StartSectionName);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void MulticastStopCurrentMontage();
+
+	UFUNCTION(NetMulticast, Reliable)
+	void MulticastPlayDeathRagdoll();
+
 	/** Response to health being updated. Called on the server immediately after modification, and on clients in response to a RepNotify*/
 	void OnHealthUpdate();
 
@@ -49,6 +58,13 @@ public:
 	//Setter for Current Health. Clamps value between 0 and MaxHealth, and calls OnHealthUpdate. Should only be called on server
 	UFUNCTION(BlueprintCallable, Category = "Health")
 	void SetCurrentHealth(float healthValue);
+
+	//Spawn weapon
+	void SpawnWeapon();
+
+	//PRC call from client to ask server to change weapon owner to client
+	UFUNCTION(Server, Reliable, WithValidation)
+	void ServerSetWeaponOwner(AWeapon* ClientWeapon, AActor* NewOwner);
 
 	//Damage-handling
 	UFUNCTION(BlueprintCallable, Category = "Health")
@@ -63,6 +79,13 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = Player)
 	EWeaponState GetWeaponState();
+
+	struct MontageInfo
+	{
+		UAnimMontage* AnimMontage;
+		float InPlayRate;
+		FName StartSectionName;
+	};
 
 protected:
 	//Call when character is spawned

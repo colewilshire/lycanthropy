@@ -61,8 +61,11 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Animations)
 	class UAnimMontage* RicochetMontage;
 
-	//Deal damage and play attack animation
+	//Attack
 	void Attack();
+
+	//Atl
+	void Atk();
 
 	/*Called at the end of the swing animation montage, Stops the tracing process and empties the target list*/
 	UFUNCTION(BlueprintCallable, Category = Weapon)
@@ -72,7 +75,10 @@ public:
 	UFUNCTION(Server, Reliable, WithValidation)
 	void ServerAttack();
 
-	//Server sided function, allows clients to deal damage
+	//Deal damage
+	void DealDamage(APawn* DamageInstigator, AActor* ActorToDmg, float Dmg, FHitResult HitInfo);
+
+	//Called by client to make a call on the server to deal damage to an actor
 	UFUNCTION(Server, Reliable, WithValidation)
 	void ServerDealDamage(APawn* DamageInstigator, AActor* ActorToDmg, float Dmg, FHitResult HitInfo);
 

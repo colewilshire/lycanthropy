@@ -3,6 +3,7 @@
 #include "LycanthropyGameMode.h"
 #include "LycanthropyCharacter.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Kismet/GameplayStatics.h"
 
 ALycanthropyGameMode::ALycanthropyGameMode()
 {
@@ -11,5 +12,30 @@ ALycanthropyGameMode::ALycanthropyGameMode()
 	if (PlayerPawnBPClass.Class != NULL)
 	{
 		DefaultPawnClass = PlayerPawnBPClass.Class;
+
+		ReparentWeapons();
+	}
+}
+
+//Reassign authority of weapons to the parents that spawned them
+void ALycanthropyGameMode::ReparentWeapons()
+{
+	//If role is server
+	if (GetLocalRole() == ROLE_Authority)
+	{
+		//Get array of Lycanthropy Characters
+		TArray<AActor*> ActorArray;
+		UGameplayStatics::GetAllActorsOfClass(GetWorld(), ALycanthropyCharacter::StaticClass(), ActorArray);
+
+		//Iterate through array of Lcanthropy Characters
+		for (int i = 0; i < ActorArray.Num(); ++i)
+		{
+			//Rechild their Weapon, if it exists
+			ALycanthropyCharacter* WeaponOwner = Cast<ALycanthropyCharacter>(ActorArray[i]);
+			if (WeaponOwner->Weapon != nullptr)
+			{
+				WeaponOwner->Weapon->SetOwner(WeaponOwner);
+			}
+		}
 	}
 }

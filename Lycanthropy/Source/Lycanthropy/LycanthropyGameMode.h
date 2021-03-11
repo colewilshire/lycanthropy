@@ -13,6 +13,9 @@ class ALycanthropyGameMode : public AGameModeBase
 
 public:
 	ALycanthropyGameMode();
+	
+	//Reassign authority of weapons to the character that spawned them
+	void ReparentWeapons();
 };
 
 

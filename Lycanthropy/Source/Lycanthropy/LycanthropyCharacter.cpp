@@ -10,6 +10,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "Engine/Engine.h"
+#include "Kismet/GameplayStatics.h"
 
 #include "LycanthropyGameInstance.h"
 #include "Weapon.h"
@@ -103,14 +104,58 @@ void ALycanthropyCharacter::BeginPlay()
 	//Set starting health
 	CurrentHealth = MaxHealth;
 
+	//Spawn default weapon
+	SpawnWeapon();
+
+	if (GetLocalRole() == ROLE_Authority)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, TEXT("My role is Authority"));
+	}
+	if (GetLocalRole() != ROLE_Authority)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("My role is Client"));
+	}
+}
+
+void ALycanthropyCharacter::SpawnWeapon()
+{
+
 	//Spawn weapon from character
 	Weapon = GetWorld()->SpawnActor<AWeapon>(WeaponClass);
 
 	//Attach weapon mesh to socket
 	Weapon->AttachToComponent(GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, TEXT("HeadSocket"));
 
-	//Set owner of weapon
+	//Set spawning character as owner
 	Weapon->SetOwner(this);
+
+	/*
+	//Set owner of weapon
+	if (GetLocalRole() == ROLE_Authority)
+	{
+		Weapon->SetOwner(this);
+		//GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, TEXT("My weapon's role is Authority"));
+	}
+	if (GetLocalRole() != ROLE_Authority)
+	{
+		//Call on server to set the owner as client
+		ServerSetWeaponOwner(Weapon, this);
+		//GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("My weapon's role is Client"));
+	}
+	*/
+}
+
+void ALycanthropyCharacter::ServerSetWeaponOwner_Implementation(AWeapon* ClientWeapon, AActor* NewOwner)
+{
+	if (!ensure(ClientWeapon != nullptr)) return;
+	if (!ensure(NewOwner != nullptr)) return;
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue, "Setting owner.");
+	ClientWeapon->SetOwner(NewOwner);
+}
+
+bool ALycanthropyCharacter::ServerSetWeaponOwner_Validate(AWeapon* ClientWeapon, AActor* NewOwner)
+{
+	return true;
 }
 
 void ALycanthropyCharacter::OnResetVR()
@@ -155,6 +200,23 @@ void ALycanthropyCharacter::GetLifetimeReplicatedProps(TArray <FLifetimeProperty
 
 	//Replicate current health
 	DOREPLIFETIME(ALycanthropyCharacter, CurrentHealth);
+	DOREPLIFETIME(ALycanthropyCharacter, Weapon);
+}
+
+void ALycanthropyCharacter::MulticastPlayAnimMontage_Implementation(class UAnimMontage* AnimMontage, float InPlayRate, FName StartSectionName)
+{
+	PlayAnimMontage(AnimMontage, InPlayRate, StartSectionName);
+}
+
+void ALycanthropyCharacter::MulticastStopCurrentMontage_Implementation()
+{
+	StopAnimMontage(GetCurrentMontage());
+}
+
+void ALycanthropyCharacter::MulticastPlayDeathRagdoll_Implementation()
+{
+	GetMesh()->SetCollisionProfileName("Ragdoll");
+	GetMesh()->SetSimulatePhysics(true);
 }
 
 void ALycanthropyCharacter::OnHealthUpdate()
@@ -266,8 +328,18 @@ void ALycanthropyCharacter::StopSprinting()
 
 void ALycanthropyCharacter::Attack()
 {
+	//ServerSetWeaponOwner(Weapon, this);
+	if (Weapon->GetLocalRole() == ROLE_Authority)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, TEXT("Authority"));
+	}
+	if (Weapon->GetLocalRole() != ROLE_Authority)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("Client"));
+	}
+	GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Green, TEXT("Character called to attack"));
 	//Attack using weapon
-	Weapon->Attack();
+	Weapon->Atk();
 }
 
 EWeaponState ALycanthropyCharacter::GetWeaponState()
