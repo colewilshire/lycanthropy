@@ -12,9 +12,9 @@ ALycanthropyGameMode::ALycanthropyGameMode()
 	if (PlayerPawnBPClass.Class != NULL)
 	{
 		DefaultPawnClass = PlayerPawnBPClass.Class;
-
-		ReparentWeapons();
 	}
+
+	ReparentWeapons();
 }
 
 //Reassign authority of weapons to the parents that spawned them

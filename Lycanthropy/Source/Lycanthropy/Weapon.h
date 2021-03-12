@@ -174,13 +174,4 @@ protected:
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
-
-private:
-	//UPROPERTY(EditAnywhere)
-	//float MaxRange = 3000.0f;	//About 30 meters
-
-	//UPROPERTY(EditAnywhere)
-	//float Damage = 10.0f;
-
-	//UAnimSequence* Anim;
 };

@@ -143,15 +143,16 @@ void ALycanthropyCharacter::SpawnWeapons()
 	BiteWeapon->SetOwner(this);
 }
 
-void ALycanthropyCharacter::ServerSetWeaponOwner_Implementation(AWeapon* ClientWeapon, AActor* NewOwner)
+void ALycanthropyCharacter::ServerSetWeaponOwner_Implementation(AWeapon* ClientWeapon, ALycanthropyCharacter* NewOwner)
 {
-	if (!ensure(ClientWeapon != nullptr)) return;
-	if (!ensure(NewOwner != nullptr)) return;
-	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue, "Setting owner.");
-	ClientWeapon->SetOwner(NewOwner);
+	if (GetLocalRole() == ROLE_Authority)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue, "Setting owner.");
+		ClientWeapon->SetOwner(NewOwner);
+	}
 }
 
-bool ALycanthropyCharacter::ServerSetWeaponOwner_Validate(AWeapon* ClientWeapon, AActor* NewOwner)
+bool ALycanthropyCharacter::ServerSetWeaponOwner_Validate(AWeapon* ClientWeapon, ALycanthropyCharacter* NewOwner)
 {
 	return true;
 }
@@ -203,6 +204,12 @@ void ALycanthropyCharacter::GetLifetimeReplicatedProps(TArray <FLifetimeProperty
 	DOREPLIFETIME(ALycanthropyCharacter, LeftClawWeapon);
 	DOREPLIFETIME(ALycanthropyCharacter, RightClawWeapon);
 	DOREPLIFETIME(ALycanthropyCharacter, BiteWeapon);
+}
+
+void ALycanthropyCharacter::MulticastSetWeaponOwner_Implementation(AWeapon* ClientWeapon, ALycanthropyCharacter* NewOwner)
+{
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue, "Setting owner.");
+	ClientWeapon->SetOwner(NewOwner);
 }
 
 void ALycanthropyCharacter::MulticastPlayAnimMontage_Implementation(class UAnimMontage* AnimMontage, float InPlayRate, FName StartSectionName)
@@ -330,6 +337,32 @@ void ALycanthropyCharacter::StopSprinting()
 
 void ALycanthropyCharacter::LeftClawAttack()
 {
+	//Repair incorrect authority on weapons
+	if (GetLocalRole() != ROLE_Authority && LeftClawWeapon->GetLocalRole() == ROLE_Authority)
+	{
+		MulticastSetWeaponOwner(LeftClawWeapon, this);
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("Reparing ownership of left claw"));
+
+		if (GetLocalRole() != ROLE_Authority && LeftClawWeapon->GetLocalRole() == ROLE_Authority)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Repair Failed"));
+		}
+		if (GetLocalRole() != ROLE_Authority && LeftClawWeapon->GetLocalRole() != ROLE_Authority)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Repair Succeeded"));
+		}
+	}
+
+	//DEBUG Authority check
+	if (LeftClawWeapon->GetLocalRole() != ROLE_Authority)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("Left claw role is client"));
+	}
+	if (LeftClawWeapon->GetLocalRole() == ROLE_Authority)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Left claw role is authority"));
+	}
+
 	//If no weapon is currently swinging
 	if (LeftClawWeapon->CanSwingWeapon() && RightClawWeapon->CanSwingWeapon() && BiteWeapon->CanSwingWeapon())
 	{
@@ -339,6 +372,32 @@ void ALycanthropyCharacter::LeftClawAttack()
 
 void ALycanthropyCharacter::RightClawAttack()
 {
+	//Repair incorrect authority on weapons
+	if (GetLocalRole() != ROLE_Authority && RightClawWeapon->GetLocalRole() == ROLE_Authority)
+	{
+		MulticastSetWeaponOwner(RightClawWeapon, this);
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("Reparing ownership of right claw"));
+
+		if (GetLocalRole() != ROLE_Authority && RightClawWeapon->GetLocalRole() == ROLE_Authority)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Repair Failed"));
+		}
+		if (GetLocalRole() != ROLE_Authority && RightClawWeapon->GetLocalRole() != ROLE_Authority)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Repair Succeeded"));
+		}
+	}
+
+	//DEBUG Authority check
+	if (RightClawWeapon->GetLocalRole() != ROLE_Authority)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("Right claw role is client"));
+	}
+	if (RightClawWeapon->GetLocalRole() == ROLE_Authority)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Right claw role is authority"));
+	}
+
 	//If no weapon is currently swinging
 	if (LeftClawWeapon->CanSwingWeapon() && RightClawWeapon->CanSwingWeapon() && BiteWeapon->CanSwingWeapon())
 	{
@@ -348,19 +407,35 @@ void ALycanthropyCharacter::RightClawAttack()
 
 void ALycanthropyCharacter::BiteAttack()
 {
+	//Repair incorrect authority on weapons
+	if (GetLocalRole() != ROLE_Authority && BiteWeapon->GetLocalRole() == ROLE_Authority)
+	{
+		MulticastSetWeaponOwner(BiteWeapon, this);
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("Reparing ownership of right claw"));
+
+		if (GetLocalRole() != ROLE_Authority && BiteWeapon->GetLocalRole() == ROLE_Authority)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Repair Failed"));
+		}
+		if (GetLocalRole() != ROLE_Authority && BiteWeapon->GetLocalRole() != ROLE_Authority)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Repair Succeeded"));
+		}
+	}
+
+	//DEBUG Authority check
+	if (BiteWeapon->GetLocalRole() != ROLE_Authority)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("Bite role is client"));
+	}
+	if (BiteWeapon->GetLocalRole() == ROLE_Authority)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Bite claw role is authority"));
+	}
+
 	//If no weapon is currently swinging
 	if (LeftClawWeapon->CanSwingWeapon() && RightClawWeapon->CanSwingWeapon() && BiteWeapon->CanSwingWeapon())
 	{
 		BiteWeapon->Attack();
 	}
 }
-
-//EWeaponState ALycanthropyCharacter::GetWeaponState()
-//{
-//	if (ActiveWeapon)
-//	{
-//		return ActiveWeapon->WeaponState;
-//	}
-//
-//	return EWeaponState::WS_None;
-//}

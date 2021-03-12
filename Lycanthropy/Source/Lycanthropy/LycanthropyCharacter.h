@@ -38,6 +38,9 @@ public:
 
 	/** Property replication for multiplayer*/
 	void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	
+	UFUNCTION(NetMulticast, Reliable)
+	void MulticastSetWeaponOwner(AWeapon* ClientWeapon, ALycanthropyCharacter* NewOwner);
 
 	UFUNCTION(NetMulticast, Reliable)
 	void MulticastPlayAnimMontage(class UAnimMontage* AnimMontage, float InPlayRate, FName StartSectionName);
@@ -64,7 +67,7 @@ public:
 
 	//PRC call from client to ask server to change weapon owner to client
 	UFUNCTION(Server, Reliable, WithValidation)
-	void ServerSetWeaponOwner(AWeapon* ClientWeapon, AActor* NewOwner);
+	void ServerSetWeaponOwner(AWeapon* ClientWeapon, ALycanthropyCharacter* NewOwner);
 
 	//Damage-handling
 	UFUNCTION(BlueprintCallable, Category = "Health")
@@ -82,9 +85,6 @@ public:
 
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = Player)
 	AWeapon* BiteWeapon;
-
-	//UFUNCTION(BlueprintPure, Category = Player)
-	//EWeaponState GetWeaponState();
 
 protected:
 	//Call when character is spawned

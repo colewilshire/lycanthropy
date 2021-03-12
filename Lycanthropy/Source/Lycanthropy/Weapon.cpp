@@ -115,21 +115,17 @@ void AWeapon::Attack()
 	//Only run this if we are not the server
 	if (GetLocalRole() != ROLE_Authority)
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Yellow, TEXT("Telling server to attack"));
 		ServerAttack();
 	}
 
 	//Have server play animation and perform hit detection
 	if (GetLocalRole() == ROLE_Authority)
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Red, TEXT("Authroity role confirmed"));
 		if (CanSwingWeapon())
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Red, TEXT("Weapon can be swung"));
 			//If we come here from not swinging
 			if (WeaponState == EWeaponState::WS_None)
 			{
-				GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Red, TEXT("Weapon state set to swinging"));
 				//Set weapon state to swinging
 				SetWeaponState(EWeaponState::WS_Swinging);
 			}
@@ -143,8 +139,6 @@ void AWeapon::Attack()
 				//Force it to replicate
 				ForceNetUpdate();
 
-				GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Red, TEXT("Playing montage"));
-
 				AttackingCharacter->MulticastPlayAnimMontage(WeaponSwingsMontage, 1.0f, "Default");
 
 				//Emppty hit lists
@@ -153,11 +147,9 @@ void AWeapon::Attack()
 
 				//Set ourself as currently swinging
 				bCurrentlySwinging = true;
-				GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Red, TEXT("CurrentlySwining set to true"));
 				break;
 
 			case EWeaponState::WS_None:
-				GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Red, TEXT("ERROR: Weapon state was none"));
 				break;
 			}
 		}
@@ -214,9 +206,7 @@ bool AWeapon::IsSwinging()
 
 void AWeapon::AttackEnd()
 {
-	GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Red, TEXT("AttackEnd Called"));
-	//we have fully blended out and are out of the swing
-	//so set our state back to none
+	//we have fully blended out and are out of the swing so set our state back to none
 	if (GetLocalRole() < ROLE_Authority)
 	{
 		//Empty our enemy hit list
@@ -232,13 +222,11 @@ void AWeapon::AttackEnd()
 
 	bPerformTracing = false;
 	bCurrentlySwinging = false;
-	GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Red, TEXT("CurrentlySwinging set to false"));
 	EnemiesHitOnThisSwing.Empty();
 }
 
 void AWeapon::ServerAttack_Implementation()
 {
-	GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Red, TEXT("Server Attacking"));
 	Attack();
 }
 
@@ -395,9 +383,6 @@ void AWeapon::Tick(float DeltaTime)
 									if (MeshHitData.GetActor() && MeshHitData.GetActor()->GetRemoteRole() == ROLE_Authority)
 									{
 										// Notify the server of our hit and apply damage
-										GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, TEXT("Telling server to deal damage"));
-										GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue, this->GetOwner()->GetActorLabel());
-
 										ServerDealDamage(MyOwner, HitActor, DamageToDeal, MeshHitData);
 									}
 								}
@@ -405,8 +390,7 @@ void AWeapon::Tick(float DeltaTime)
 								//If we are the server
 								if (GetLocalRole() == ROLE_Authority && MyOwner->GetNetMode() != NM_Client)
 								{
-									GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, "Dealing damage");
-									//Simply deal damage
+									//Deal damage
 									UGameplayStatics::ApplyPointDamage(HitActor, DamageToDeal, FVector(0, 0, 0), MeshHitData, MyOwner->GetInstigatorController(), MyOwner, DamageType);
 									//Char->MulticastPlayReplicatedSound(false, ImpactFleshSound);
 								}
@@ -472,7 +456,6 @@ void AWeapon::Tick(float DeltaTime)
 
 void AWeapon::DealDamage(APawn* DamageInstigator, AActor* ActorToDmg, float Damage, FHitResult HitInfo)
 {
-	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, "Server responding");
 	FString DamagerName = DamageInstigator->GetActorLabel();
 	FString DamagedActorName = ActorToDmg->GetActorLabel();
 	FString DamageAmount = FString::SanitizeFloat(Damage);
@@ -505,7 +488,6 @@ void AWeapon::ServerDealDamage_Implementation(APawn* DamageInstigator, AActor* A
 
 bool AWeapon::ServerDealDamage_Validate(APawn* DamageInstigator, AActor* ActorToDmg, float Damage, FHitResult HitInfo)
 {
-	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, "Request Validated");
 	return true;
 }
 

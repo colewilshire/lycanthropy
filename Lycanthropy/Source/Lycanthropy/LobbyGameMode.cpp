@@ -12,9 +12,9 @@ void ALobbyGameMode::PostLogin(APlayerController* NewPlayer)
 	++NumberOfPlayers;
 
 	//Trigger start game 10 seconds after 2 or more players join.
-	if (NumberOfPlayers >= 3)
+	if (NumberOfPlayers >= 2)
 	{
-		GetWorldTimerManager().SetTimer(GameStartTimer, this, &ALobbyGameMode::StartGame, 20);
+		GetWorldTimerManager().SetTimer(GameStartTimer, this, &ALobbyGameMode::StartGame, 5);
 	}
 }
 
