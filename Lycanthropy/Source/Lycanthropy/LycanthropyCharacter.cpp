@@ -141,25 +141,6 @@ void ALycanthropyCharacter::SpawnWeapons()
 	BiteWeapon->AttachToComponent(GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, TEXT("HeadSocket"));
 	//Set spawning character as owner
 	BiteWeapon->SetOwner(this);
-
-	//Set default active weapon
-	ActiveWeapon = LeftClawWeapon;
-	ActiveWeapon->WeaponState = EWeaponState::WS_None;
-
-	/*
-	//Set owner of weapon
-	if (GetLocalRole() == ROLE_Authority)
-	{
-		Weapon->SetOwner(this);
-		//GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, TEXT("My weapon's role is Authority"));
-	}
-	if (GetLocalRole() != ROLE_Authority)
-	{
-		//Call on server to set the owner as client
-		ServerSetWeaponOwner(Weapon, this);
-		//GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("My weapon's role is Client"));
-	}
-	*/
 }
 
 void ALycanthropyCharacter::ServerSetWeaponOwner_Implementation(AWeapon* ClientWeapon, AActor* NewOwner)
@@ -217,7 +198,11 @@ void ALycanthropyCharacter::GetLifetimeReplicatedProps(TArray <FLifetimeProperty
 
 	//Replicate current health
 	DOREPLIFETIME(ALycanthropyCharacter, CurrentHealth);
-	DOREPLIFETIME(ALycanthropyCharacter, ActiveWeapon);
+
+	//Replicate weapons
+	DOREPLIFETIME(ALycanthropyCharacter, LeftClawWeapon);
+	DOREPLIFETIME(ALycanthropyCharacter, RightClawWeapon);
+	DOREPLIFETIME(ALycanthropyCharacter, BiteWeapon);
 }
 
 void ALycanthropyCharacter::MulticastPlayAnimMontage_Implementation(class UAnimMontage* AnimMontage, float InPlayRate, FName StartSectionName)
@@ -345,79 +330,37 @@ void ALycanthropyCharacter::StopSprinting()
 
 void ALycanthropyCharacter::LeftClawAttack()
 {
-	//Check for another currently active attack
-	if (GetWeaponState() == EWeaponState::WS_None)
+	//If no weapon is currently swinging
+	if (LeftClawWeapon->CanSwingWeapon() && RightClawWeapon->CanSwingWeapon() && BiteWeapon->CanSwingWeapon())
 	{
-		//Set active weapon to left claw weapon
-		ActiveWeapon = LeftClawWeapon;
-
-		//DEBUG Authority
-		if (ActiveWeapon->GetLocalRole() == ROLE_Authority)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, TEXT("Authority"));
-		}
-		if (ActiveWeapon->GetLocalRole() != ROLE_Authority)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("Client"));
-		}
-
-		//Attack using weapon
-		ActiveWeapon->Attack();
+		LeftClawWeapon->Attack();
 	}
 }
 
 void ALycanthropyCharacter::RightClawAttack()
 {
-	//Check for another currently active attack
-	if (GetWeaponState() == EWeaponState::WS_None)
+	//If no weapon is currently swinging
+	if (LeftClawWeapon->CanSwingWeapon() && RightClawWeapon->CanSwingWeapon() && BiteWeapon->CanSwingWeapon())
 	{
-		//Set active weapon to rght claw weapon
-		ActiveWeapon = RightClawWeapon;
-
-		//DEBUG Authority
-		if (ActiveWeapon->GetLocalRole() == ROLE_Authority)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, TEXT("Authority"));
-		}
-		if (ActiveWeapon->GetLocalRole() != ROLE_Authority)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("Client"));
-		}
-
-		//Attack using weapon
-		ActiveWeapon->Attack();
+		RightClawWeapon->Attack();
 	}
 }
 
 void ALycanthropyCharacter::BiteAttack()
 {
-	//Check for another currently active attack
-	if (GetWeaponState() == EWeaponState::WS_None)
+	//If no weapon is currently swinging
+	if (LeftClawWeapon->CanSwingWeapon() && RightClawWeapon->CanSwingWeapon() && BiteWeapon->CanSwingWeapon())
 	{
-		//Set active weapon to chosen bite weapon
-		ActiveWeapon = BiteWeapon;
-
-		//DEBUG Authority
-		if (ActiveWeapon->GetLocalRole() == ROLE_Authority)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, TEXT("Authority"));
-		}
-		if (ActiveWeapon->GetLocalRole() != ROLE_Authority)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("Client"));
-		}
-
-		//Attack using weapon
-		ActiveWeapon->Attack();
+		BiteWeapon->Attack();
 	}
 }
 
-EWeaponState ALycanthropyCharacter::GetWeaponState()
-{
-	if (ActiveWeapon)
-	{
-		return ActiveWeapon->WeaponState;
-	}
-
-	return EWeaponState::WS_None;
-}
+//EWeaponState ALycanthropyCharacter::GetWeaponState()
+//{
+//	if (ActiveWeapon)
+//	{
+//		return ActiveWeapon->WeaponState;
+//	}
+//
+//	return EWeaponState::WS_None;
+//}

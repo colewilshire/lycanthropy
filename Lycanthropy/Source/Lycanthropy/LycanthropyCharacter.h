@@ -75,9 +75,6 @@ public:
 	bool IsDead() const;
 
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = Player)
-	AWeapon* ActiveWeapon;
-
-	UPROPERTY(Replicated, BlueprintReadOnly, Category = Player)
 	AWeapon* LeftClawWeapon;
 
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = Player)
@@ -86,8 +83,8 @@ public:
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = Player)
 	AWeapon* BiteWeapon;
 
-	UFUNCTION(BlueprintPure, Category = Player)
-	EWeaponState GetWeaponState();
+	//UFUNCTION(BlueprintPure, Category = Player)
+	//EWeaponState GetWeaponState();
 
 protected:
 	//Call when character is spawned

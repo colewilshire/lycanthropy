@@ -38,6 +38,8 @@ AWeapon::AWeapon()
 	Mesh->SetupAttachment(Root);
 
 	Mesh->OnComponentBeginOverlap.AddDynamic(this, &AWeapon::OnBeginOverlap);
+
+	SetWeaponState(EWeaponState::WS_None);
 }
 
 /*OnBeginOverlap
@@ -110,23 +112,24 @@ void AWeapon::Attack()
 	ALycanthropyCharacter* AttackingCharacter = Cast<ALycanthropyCharacter>(GetOwner());
 	if (!ensure(AttackingCharacter != nullptr)) return;
 
-	AWeapon* AttackingWeapon = AttackingCharacter->ActiveWeapon;
-	if (!ensure(AttackingWeapon != nullptr)) return;
-
 	//Only run this if we are not the server
 	if (GetLocalRole() != ROLE_Authority)
 	{
+		GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Yellow, TEXT("Telling server to attack"));
 		ServerAttack();
 	}
 
 	//Have server play animation and perform hit detection
 	if (GetLocalRole() == ROLE_Authority)
 	{
+		GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Red, TEXT("Authroity role confirmed"));
 		if (CanSwingWeapon())
 		{
+			GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Red, TEXT("Weapon can be swung"));
 			//If we come here from not swinging
 			if (WeaponState == EWeaponState::WS_None)
 			{
+				GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Red, TEXT("Weapon state set to swinging"));
 				//Set weapon state to swinging
 				SetWeaponState(EWeaponState::WS_Swinging);
 			}
@@ -140,6 +143,8 @@ void AWeapon::Attack()
 				//Force it to replicate
 				ForceNetUpdate();
 
+				GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Red, TEXT("Playing montage"));
+
 				AttackingCharacter->MulticastPlayAnimMontage(WeaponSwingsMontage, 1.0f, "Default");
 
 				//Emppty hit lists
@@ -148,9 +153,11 @@ void AWeapon::Attack()
 
 				//Set ourself as currently swinging
 				bCurrentlySwinging = true;
+				GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Red, TEXT("CurrentlySwining set to true"));
 				break;
 
 			case EWeaponState::WS_None:
+				GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Red, TEXT("ERROR: Weapon state was none"));
 				break;
 			}
 		}
@@ -207,6 +214,7 @@ bool AWeapon::IsSwinging()
 
 void AWeapon::AttackEnd()
 {
+	GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Red, TEXT("AttackEnd Called"));
 	//we have fully blended out and are out of the swing
 	//so set our state back to none
 	if (GetLocalRole() < ROLE_Authority)
@@ -221,13 +229,16 @@ void AWeapon::AttackEnd()
 
 	//Runs on server
 	SetWeaponState(EWeaponState::WS_None);
+
 	bPerformTracing = false;
 	bCurrentlySwinging = false;
+	GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Red, TEXT("CurrentlySwinging set to false"));
 	EnemiesHitOnThisSwing.Empty();
 }
 
 void AWeapon::ServerAttack_Implementation()
 {
+	GEngine->AddOnScreenDebugMessage(-1, 30.0f, FColor::Red, TEXT("Server Attacking"));
 	Attack();
 }
 
