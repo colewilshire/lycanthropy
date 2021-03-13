@@ -16,6 +16,9 @@ public:
 	
 	//Reassign authority of weapons to the character that spawned them
 	void ReparentWeapons();
+
+protected:
+	virtual void BeginPlay() override;
 };
 
 

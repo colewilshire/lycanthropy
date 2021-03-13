@@ -13,6 +13,11 @@ ALycanthropyGameMode::ALycanthropyGameMode()
 	{
 		DefaultPawnClass = PlayerPawnBPClass.Class;
 	}
+}
+
+void ALycanthropyGameMode::BeginPlay()
+{
+	Super::BeginPlay();
 
 	ReparentWeapons();
 }
