@@ -18,9 +18,6 @@
 //////////////////////////////////////////////////////////////////////////
 // ALycanthropyCharacter
 
-const float MAX_WALK_SPEED = 600.0f;
-const float MAX_SPRINT_SPEED = MAX_WALK_SPEED * 1.5;
-
 ALycanthropyCharacter::ALycanthropyCharacter()
 {
 	// Set size for collision capsule
@@ -326,13 +323,37 @@ void ALycanthropyCharacter::OpenInGameMenu()
 //Increases max walk speed
 void ALycanthropyCharacter::StartSprinting()
 {
+	if (GetLocalRole() != ROLE_Authority)
+	{
+		ServerStartSprinting();
+	}
+
+	//Run on both server and client. Otherwise, the client's speed changes, but the sprinting animation jitters.
 	GetCharacterMovement()->MaxWalkSpeed = MAX_SPRINT_SPEED;
 }
 
 //Return to regular max speed
 void ALycanthropyCharacter::StopSprinting()
 {
+	if (GetLocalRole() != ROLE_Authority)
+	{
+		ServerStopSprinting();
+	}
+	
+	//Run on both server and client. Otherwise, the client's speed changes, but the sprinting animation jitters.
 	GetCharacterMovement()->MaxWalkSpeed = MAX_WALK_SPEED;
+}
+
+//Increase client max speed
+void ALycanthropyCharacter::ServerStartSprinting_Implementation()
+{
+	StartSprinting();
+}
+
+//Return to regular client max speed
+void ALycanthropyCharacter::ServerStopSprinting_Implementation()
+{
+	StopSprinting();
 }
 
 void ALycanthropyCharacter::LeftClawAttack()

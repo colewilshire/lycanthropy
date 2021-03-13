@@ -4,22 +4,42 @@
 #include "LycanthropyAIController.h"
 
 #include "Kismet/GameplayStatics.h"
-
-#include "LycanthropyCharacter.h"
+#include "BehaviorTree/BlackboardComponent.h"
 
 void ALycanthropyAIController::BeginPlay()
 {
 	Super::BeginPlay();
 
-	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, "AI Controller responding.");
+	if (GetLocalRole() == ROLE_Authority)
+	{
+		if (AIBehavior != nullptr)
+		{
+			RunBehaviorTree(AIBehavior);
+
+			APawn* TargetPawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);	//Get position of the first player
+			GetBlackboardComponent()->SetValueAsVector(TEXT("PlayerLocation"), TargetPawn->GetActorLocation());
+
+			GetBlackboardComponent()->SetValueAsVector(TEXT("StartLocation"), GetPawn()->GetActorLocation());
+		}
+	}
 }
 
 void ALycanthropyAIController::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
-	APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);	//Get positions of the first player
-	SetFocus(PlayerPawn);	//Make AI look at the player pawn
+	/*
+	APawn* TargetPawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);	//Get position of the first player
 
-	MoveToActor(PlayerPawn, 200);	//Move to within 2 meters of actor
+	if (LineOfSightTo(TargetPawn))
+	{
+		SetFocus(TargetPawn);
+		MoveToActor(TargetPawn, AcceptanceRadius);	//Move to within 2 meters of actor
+	}
+	else
+	{
+		ClearFocus(EAIFocusPriority::Gameplay);
+		StopMovement();
+	}
+	*/
 }

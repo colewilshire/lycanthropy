@@ -87,6 +87,12 @@ public:
 	AWeapon* BiteWeapon;
 
 protected:
+	//Max non-sprint speed
+	const float MAX_WALK_SPEED = 600.0f;
+
+	//Max sprint speed
+	const float MAX_SPRINT_SPEED = MAX_WALK_SPEED * 1.5;
+
 	//Call when character is spawned
 	void BeginPlay() override;
 
@@ -125,6 +131,14 @@ protected:
 
 	//Set max walk speed to default
 	void StopSprinting();
+
+	//Increase max walk speed for clients
+	UFUNCTION(Server, Reliable)
+	void ServerStartSprinting();
+
+	//Set max walk speed to default for clients
+	UFUNCTION(Server, Reliable)
+	void ServerStopSprinting();
 
 	//Max health
 	UPROPERTY(EditDefaultsOnly, Category = "Health")
