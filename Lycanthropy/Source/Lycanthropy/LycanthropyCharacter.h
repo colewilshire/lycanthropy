@@ -69,6 +69,11 @@ public:
 	UFUNCTION(Server, Reliable, WithValidation)
 	void ServerSetWeaponOwner(AWeapon* ClientWeapon, ALycanthropyCharacter* NewOwner);
 
+	//Attack methods
+	void LeftClawAttack();
+	void RightClawAttack();
+	void BiteAttack();
+
 	//Damage-handling
 	UFUNCTION(BlueprintCallable, Category = "Health")
 	float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController *EventInstigator, AActor *DamageCauser) override;
@@ -164,10 +169,6 @@ public:
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 
 private:
-	void LeftClawAttack();
-	void RightClawAttack();
-	void BiteAttack();
-
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<AWeapon> LeftClawWeaponClass;
 

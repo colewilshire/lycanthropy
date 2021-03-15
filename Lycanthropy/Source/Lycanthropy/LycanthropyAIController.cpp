@@ -28,18 +28,15 @@ void ALycanthropyAIController::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
-	/*
 	APawn* TargetPawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);	//Get position of the first player
 
 	if (LineOfSightTo(TargetPawn))
 	{
-		SetFocus(TargetPawn);
-		MoveToActor(TargetPawn, AcceptanceRadius);	//Move to within 2 meters of actor
+		GetBlackboardComponent()->SetValueAsVector(TEXT("PlayerLocation"), TargetPawn->GetActorLocation());
+		GetBlackboardComponent()->SetValueAsVector(TEXT("LastKnownPlayerLocation"), TargetPawn->GetActorLocation());
 	}
 	else
 	{
-		ClearFocus(EAIFocusPriority::Gameplay);
-		StopMovement();
+		GetBlackboardComponent()->ClearValue(TEXT("PlayerLocation"));
 	}
-	*/
 }
