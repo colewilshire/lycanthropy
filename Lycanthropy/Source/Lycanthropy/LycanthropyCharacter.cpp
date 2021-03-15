@@ -275,6 +275,13 @@ float ALycanthropyCharacter::TakeDamage(float DamageAmount, struct FDamageEvent 
 
 	UE_LOG(LogTemp, Warning, TEXT("Health left %F"), CurrentHealth);
 
+	//Death handling
+	if (IsDead())
+	{
+		DetachFromControllerPendingDestroy();
+		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
+
 	return DamageToApply;
 }
 
