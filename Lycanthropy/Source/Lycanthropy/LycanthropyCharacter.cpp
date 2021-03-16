@@ -280,6 +280,9 @@ float ALycanthropyCharacter::TakeDamage(float DamageAmount, struct FDamageEvent 
 	{
 		DetachFromControllerPendingDestroy();
 		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+		//Force it to replicate
+		ForceNetUpdate();
 	}
 
 	return DamageToApply;
