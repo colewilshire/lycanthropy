@@ -456,12 +456,12 @@ void AWeapon::Tick(float DeltaTime)
 
 void AWeapon::DealDamage(APawn* DamageInstigator, AActor* ActorToDmg, float Damage, FHitResult HitInfo)
 {
-	FString DamagerName = DamageInstigator->GetActorLabel();
-	FString DamagedActorName = ActorToDmg->GetActorLabel();
-	FString DamageAmount = FString::SanitizeFloat(Damage);
-	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, DamagerName);
-	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, DamagedActorName);
-	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, DamageAmount);
+	//FString DamagerName = DamageInstigator->GetActorLabel();
+	//FString DamagedActorName = ActorToDmg->GetActorLabel();
+	//FString DamageAmount = FString::SanitizeFloat(Damage);
+	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, DamagerName);
+	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, DamagedActorName);
+	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, DamageAmount);
 
 	FHitResult Null;
 	ALycanthropyCharacter* Char = Cast<ALycanthropyCharacter>(DamageInstigator);
