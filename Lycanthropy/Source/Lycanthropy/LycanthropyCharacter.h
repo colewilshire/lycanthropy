@@ -82,6 +82,9 @@ public:
 	UFUNCTION(BlueprintPure)
 	bool IsDead() const;
 
+	//Death handling
+	void HandleDeath();
+
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = Player)
 	AWeapon* LeftClawWeapon;
 

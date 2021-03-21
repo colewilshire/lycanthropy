@@ -278,11 +278,7 @@ float ALycanthropyCharacter::TakeDamage(float DamageAmount, struct FDamageEvent 
 	//Death handling
 	if (IsDead())
 	{
-		DetachFromControllerPendingDestroy();
-		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-
-		//Force it to replicate
-		ForceNetUpdate();
+		HandleDeath();
 	}
 
 	return DamageToApply;
@@ -291,6 +287,23 @@ float ALycanthropyCharacter::TakeDamage(float DamageAmount, struct FDamageEvent 
 bool ALycanthropyCharacter::IsDead() const
 {
 	return CurrentHealth <= 0;
+}
+
+void ALycanthropyCharacter::HandleDeath()
+{
+	DetachFromControllerPendingDestroy();
+	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	//Force it to replicate
+	ForceNetUpdate();
+
+	/*
+	//Kick player to main menu
+	APlayerController* PlayerController = GetGameInstance()->GetFirstLocalPlayerController();
+	if (!ensure(PlayerController != nullptr)) return;	//Protection from player controller pointer being null causing crash
+
+	PlayerController->ClientTravel("/Game/MenuSystem/MainMenu", ETravelType::TRAVEL_Absolute);
+	*/
 }
 
 void ALycanthropyCharacter::MoveForward(float Value)
