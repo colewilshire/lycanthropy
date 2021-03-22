@@ -83,6 +83,7 @@ public:
 	bool IsDead() const;
 
 	//Death handling
+	UFUNCTION(BlueprintCallable)
 	void HandleDeath();
 
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = Player)

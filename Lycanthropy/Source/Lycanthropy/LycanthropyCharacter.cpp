@@ -297,13 +297,14 @@ void ALycanthropyCharacter::HandleDeath()
 	//Force it to replicate
 	ForceNetUpdate();
 
-	/*
 	//Kick player to main menu
 	APlayerController* PlayerController = GetGameInstance()->GetFirstLocalPlayerController();
 	if (!ensure(PlayerController != nullptr)) return;	//Protection from player controller pointer being null causing crash
 
-	PlayerController->ClientTravel("/Game/MenuSystem/MainMenu", ETravelType::TRAVEL_Absolute);
-	*/
+	if (MaxHealth >= 1000)
+	{
+		PlayerController->ClientTravel("/Game/MenuSystem/MainMenu", ETravelType::TRAVEL_Absolute);
+	}
 }
 
 void ALycanthropyCharacter::MoveForward(float Value)
