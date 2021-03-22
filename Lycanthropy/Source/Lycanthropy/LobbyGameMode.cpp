@@ -11,8 +11,30 @@ void ALobbyGameMode::PostLogin(APlayerController* NewPlayer)
 
 	++NumberOfPlayers;
 
-	//Trigger start game 5 seconds after 2 or more players join.
-	if (NumberOfPlayers >= 2)
+	//Trigger start game 5 seconds after the specified number of players join
+	ULycanthropyGameInstance* GameInstance = Cast<ULycanthropyGameInstance>(GetGameInstance());
+	if (GameInstance == nullptr) return;
+
+	uint32 LobbySize = GameInstance->LobbySize;
+
+	if (GameInstance->LobbySize <= 1)
+	{
+		LobbySize = 1;
+	}
+	else if (GameInstance->LobbySize >= 5)
+	{
+		LobbySize = 5;
+	}
+	else if (LobbySize > 1 && LobbySize < 5)
+	{
+
+	}
+	else
+	{
+		LobbySize = 1;	//Default to 1 player lobby in case nothing or garbage is entered into number of players box
+	}
+
+	if (NumberOfPlayers >= LobbySize)
 	{
 		GetWorldTimerManager().SetTimer(GameStartTimer, this, &ALobbyGameMode::StartGame, 5);
 	}

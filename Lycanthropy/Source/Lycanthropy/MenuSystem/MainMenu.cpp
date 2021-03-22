@@ -9,6 +9,7 @@
 #include "Components/WidgetSwitcher.h"
 #include "Components/EditableTextBox.h"
 #include "Components/TextBlock.h"
+#include "../LycanthropyGameInstance.h"
 
 #include "ServerRow.h"
 
@@ -67,6 +68,15 @@ void UMainMenu::HostServer()
 {
 	if (MenuInterface != nullptr)
 	{
+		ULycanthropyGameInstance* GameInstance = Cast<ULycanthropyGameInstance>(GetGameInstance());
+		if (GameInstance != nullptr)
+		{
+			FString LobbySizeString = ServerNumberOfPlayers->Text.ToString();
+			uint32 LobbySize = FCString::Atoi(*LobbySizeString);
+
+			GameInstance->LobbySize = LobbySize;
+		}
+
 		FString ServerName = ServerHostName->Text.ToString();
 		MenuInterface->Host(ServerName);
 	}

@@ -76,6 +76,9 @@ private:
 	class UEditableTextBox* ServerHostName;
 
 	UPROPERTY(meta = (BindWidget))
+	class UEditableTextBox* ServerNumberOfPlayers;
+
+	UPROPERTY(meta = (BindWidget))
 	class UPanelWidget* ServerList;
 
 	UFUNCTION()
