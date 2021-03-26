@@ -356,10 +356,12 @@ void AWeapon::Tick(float DeltaTime)
 			{
 				ACharacter* HitPawn = Cast<ACharacter>(HitData.GetActor());
 				OnHit(HitData);
+				ALycanthropyCharacter* HitCharacter = Cast<ALycanthropyCharacter>(HitPawn);
+				ALycanthropyCharacter* OwnerCharacter = Cast<ALycanthropyCharacter>(GetOwner());
 
 				//AActor* HitActor = HitData.GetActor();
-				//if we hit a character
-				if (HitPawn)
+				//if we hit a character, and that character is of a different character type
+				if (HitPawn && (HitCharacter->CharacterType != OwnerCharacter->CharacterType))
 				{
 					//Do a component level trace, to get the more accurate hit location
 					if (HitPawn->GetMesh()->LineTraceComponent(MeshHitData, TraceStart, TraceEnd, MeshParams))

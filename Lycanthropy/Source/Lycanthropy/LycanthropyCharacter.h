@@ -62,7 +62,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Health")
 	void SetCurrentHealth(float healthValue);
 
-	//Spawn weapon
+	//Spawn weapons
 	void SpawnWeapons();
 
 	//PRC call from client to ask server to change weapon owner to client
@@ -94,6 +94,10 @@ public:
 
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = Player)
 	AWeapon* BiteWeapon;
+
+	//Max health
+	UPROPERTY(EditDefaultsOnly, Category = Player)
+	FString CharacterType;
 
 protected:
 	//Max non-sprint speed
