@@ -278,7 +278,7 @@ float ALycanthropyCharacter::TakeDamage(float DamageAmount, struct FDamageEvent 
 	//Death handling
 	if (IsDead())
 	{
-		HandleDeath();
+		//HandleDeath();
 	}
 
 	return DamageToApply;

@@ -95,9 +95,12 @@ public:
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = Player)
 	AWeapon* BiteWeapon;
 
-	//Character Type, for determining ally relationships
-	UPROPERTY(EditDefaultsOnly, Category = Player)
+	//Character Typea, for determining ally relationships
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Player)
 	FString CharacterType;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Player)
+	FString SecondaryType;
 
 	//Kill Counter
 	int KillCount = 0;
