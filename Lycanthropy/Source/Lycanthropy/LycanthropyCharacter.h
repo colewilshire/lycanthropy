@@ -95,9 +95,15 @@ public:
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = Player)
 	AWeapon* BiteWeapon;
 
-	//Max health
+	//Character Type, for determining ally relationships
 	UPROPERTY(EditDefaultsOnly, Category = Player)
 	FString CharacterType;
+
+	//Kill Counter
+	int KillCount = 0;
+
+	//Last enemy character that damaged character
+	ALycanthropyCharacter* LastContact;
 
 protected:
 	//Max non-sprint speed

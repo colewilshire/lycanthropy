@@ -289,10 +289,20 @@ bool ALycanthropyCharacter::IsDead() const
 	return CurrentHealth <= 0;
 }
 
+//Death handling
 void ALycanthropyCharacter::HandleDeath()
 {
+	//Seems to be causing frequent crashes. Try refactoring
+	//Grant the last character to get a hit in the kill
+	//LastContact->KillCount = LastContact->KillCount + 1;
+	//FString KillDisplay;
+	//KillDisplay.FromInt(KillCount);
+	//GEngine->AddOnScreenDebugMessage(-1, 20.0f, FColor::Green, KillDisplay);
+	
+
 	DetachFromControllerPendingDestroy();
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Destroy();
 
 	//Force it to replicate
 	ForceNetUpdate();
@@ -301,10 +311,10 @@ void ALycanthropyCharacter::HandleDeath()
 	APlayerController* PlayerController = GetGameInstance()->GetFirstLocalPlayerController();
 	if (!ensure(PlayerController != nullptr)) return;	//Protection from player controller pointer being null causing crash
 
-	if (MaxHealth >= 1000)
-	{
-		PlayerController->ClientTravel("/Game/MenuSystem/MainMenu", ETravelType::TRAVEL_Absolute);
-	}
+	//if (MaxHealth >= 1000)
+	//{
+	//	PlayerController->ClientTravel("/Game/MenuSystem/MainMenu", ETravelType::TRAVEL_Absolute);
+	//}
 }
 
 void ALycanthropyCharacter::MoveForward(float Value)

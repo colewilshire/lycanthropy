@@ -359,6 +359,12 @@ void AWeapon::Tick(float DeltaTime)
 				ALycanthropyCharacter* HitCharacter = Cast<ALycanthropyCharacter>(HitPawn);
 				ALycanthropyCharacter* OwnerCharacter = Cast<ALycanthropyCharacter>(GetOwner());
 
+				//Set last hit actor, for kill count purposes
+				if (HitCharacter != nullptr && OwnerCharacter != nullptr)
+				{
+					HitCharacter->LastContact = OwnerCharacter;
+				}
+
 				//AActor* HitActor = HitData.GetActor();
 				//if we hit a character, and that character is of a different character type
 				if (HitPawn && (HitCharacter->CharacterType != OwnerCharacter->CharacterType))

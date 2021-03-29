@@ -45,6 +45,9 @@ public:
 
 	uint32 LobbySize = 1;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
+	int NumBarrierVampires = 0;
+
 private:
 	TSubclassOf<class UUserWidget> MenuClass;	//UUserWidget requires adding (UMG Unreal Motion Graphics) in PuzzlePlatforms.Build.cs to PublicDependencyModuleNames. See Section 2, video 3 (video 26) for help.
 	TSubclassOf<class UUserWidget> InGameMenuClass;

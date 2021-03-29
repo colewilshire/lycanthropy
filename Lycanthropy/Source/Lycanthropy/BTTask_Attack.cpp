@@ -27,7 +27,20 @@ EBTNodeResult::Type UBTTask_Attack::ExecuteTask(UBehaviorTreeComponent& OwnerCom
 		return EBTNodeResult::Failed;
 	}
 
-	Character->LeftClawAttack();
+	//Choose a random attack type to use
+	int RandomNum = rand() % 3;
+	if (RandomNum == 0)
+	{
+		Character->LeftClawAttack();
+	}
+	else if (RandomNum == 1)
+	{
+		Character->RightClawAttack();
+	}
+	else if (RandomNum == 2)
+	{
+		Character->BiteAttack();
+	}
 
 	return EBTNodeResult::Succeeded;	//Node finished successfully
 }
