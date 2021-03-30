@@ -280,10 +280,13 @@ float ALycanthropyCharacter::TakeDamage(float DamageAmount, struct FDamageEvent 
 	UE_LOG(LogTemp, Warning, TEXT("Health left %F"), CurrentHealth);
 
 	//Death handling
-	if (IsDead())
-	{
+	//if (IsDead())
+	//{
 		//HandleDeath();
-	}
+	//}
+	
+	//Deliver knockback
+	Knockback();
 
 	return DamageToApply;
 }
@@ -293,32 +296,23 @@ bool ALycanthropyCharacter::IsDead() const
 	return CurrentHealth <= 0;
 }
 
-//Death handling
-void ALycanthropyCharacter::HandleDeath()
+//Knockback handling
+void ALycanthropyCharacter::Knockback()
 {
-	//Seems to be causing frequent crashes. Try refactoring
-	//Grant the last character to get a hit in the kill
-	//LastContact->KillCount = LastContact->KillCount + 1;
-	//FString KillDisplay;
-	//KillDisplay.FromInt(KillCount);
-	//GEngine->AddOnScreenDebugMessage(-1, 20.0f, FColor::Green, KillDisplay);
-	
+	if (CharacterType == "Vampire")
+	{
+		/*
+		StopAnimMontage(LeftClawWeapon->WeaponSwingsMontage);
+		LeftClawWeapon->AttackEnd();
+		StopAnimMontage(RightClawWeapon->WeaponSwingsMontage);
+		RightClawWeapon->AttackEnd();
+		StopAnimMontage(BiteWeapon->WeaponSwingsMontage);
+		BiteWeapon->AttackEnd();
+		MulticastPlayAnimMontage(FrontKnockbackMontage, 1.0f, "Default");
+		*/
 
-	DetachFromControllerPendingDestroy();
-	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Destroy();
-
-	//Force it to replicate
-	ForceNetUpdate();
-
-	//Kick player to main menu
-	APlayerController* PlayerController = GetGameInstance()->GetFirstLocalPlayerController();
-	if (!ensure(PlayerController != nullptr)) return;	//Protection from player controller pointer being null causing crash
-
-	//if (MaxHealth >= 1000)
-	//{
-	//	PlayerController->ClientTravel("/Game/MenuSystem/MainMenu", ETravelType::TRAVEL_Absolute);
-	//}
+		MulticastPlayAnimMontage(FrontKnockbackMontage, 1.0f, "Default");
+	}
 }
 
 void ALycanthropyCharacter::MoveForward(float Value)
@@ -396,30 +390,19 @@ void ALycanthropyCharacter::ServerStopSprinting_Implementation()
 
 void ALycanthropyCharacter::LeftClawAttack()
 {
-	//Repair incorrect authority on weapons
-	if (GetLocalRole() != ROLE_Authority && LeftClawWeapon->GetLocalRole() == ROLE_Authority)
+	//Check client for nullpoiners and incorrect authority. Escape if either is detected.
+	if (GetLocalRole() != ROLE_Authority)
 	{
-		MulticastSetWeaponOwner(LeftClawWeapon, this);
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("Reparing ownership of left claw"));
-
-		if (GetLocalRole() != ROLE_Authority && LeftClawWeapon->GetLocalRole() == ROLE_Authority)
+		if (LeftClawWeapon == nullptr)
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Repair Failed"));
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, TEXT("Left Claw Weapon is nullptr"));
+			return;
 		}
-		if (GetLocalRole() != ROLE_Authority && LeftClawWeapon->GetLocalRole() != ROLE_Authority)
+		if (LeftClawWeapon->GetLocalRole() == ROLE_Authority)
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Repair Succeeded"));
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, TEXT("Left Claw Role mismatch"));
+			return;
 		}
-	}
-
-	//DEBUG Authority check
-	if (LeftClawWeapon->GetLocalRole() != ROLE_Authority)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("Left claw role is client"));
-	}
-	if (LeftClawWeapon->GetLocalRole() == ROLE_Authority)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Left claw role is authority"));
 	}
 
 	//If no weapon is currently swinging
@@ -431,30 +414,19 @@ void ALycanthropyCharacter::LeftClawAttack()
 
 void ALycanthropyCharacter::RightClawAttack()
 {
-	//Repair incorrect authority on weapons
-	if (GetLocalRole() != ROLE_Authority && RightClawWeapon->GetLocalRole() == ROLE_Authority)
+	//Check client for nullpoiners and incorrect authority. Escape if either is detected.
+	if (GetLocalRole() != ROLE_Authority)
 	{
-		MulticastSetWeaponOwner(RightClawWeapon, this);
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("Reparing ownership of right claw"));
-
-		if (GetLocalRole() != ROLE_Authority && RightClawWeapon->GetLocalRole() == ROLE_Authority)
+		if (RightClawWeapon == nullptr)
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Repair Failed"));
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, TEXT("Right Claw Weapon is nullptr"));
+			return;
 		}
-		if (GetLocalRole() != ROLE_Authority && RightClawWeapon->GetLocalRole() != ROLE_Authority)
+		if (RightClawWeapon->GetLocalRole() == ROLE_Authority)
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Repair Succeeded"));
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, TEXT("Right Claw Role mismatch"));
+			return;
 		}
-	}
-
-	//DEBUG Authority check
-	if (RightClawWeapon->GetLocalRole() != ROLE_Authority)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("Right claw role is client"));
-	}
-	if (RightClawWeapon->GetLocalRole() == ROLE_Authority)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Right claw role is authority"));
 	}
 
 	//If no weapon is currently swinging
@@ -466,30 +438,19 @@ void ALycanthropyCharacter::RightClawAttack()
 
 void ALycanthropyCharacter::BiteAttack()
 {
-	//Repair incorrect authority on weapons
-	if (GetLocalRole() != ROLE_Authority && BiteWeapon->GetLocalRole() == ROLE_Authority)
+	//Check client for nullpoiners and incorrect authority. Escape if either is detected.
+	if (GetLocalRole() != ROLE_Authority)
 	{
-		MulticastSetWeaponOwner(BiteWeapon, this);
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("Reparing ownership of right claw"));
-
-		if (GetLocalRole() != ROLE_Authority && BiteWeapon->GetLocalRole() == ROLE_Authority)
+		if (BiteWeapon == nullptr)
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Repair Failed"));
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, TEXT("Bite Weapon is nullptr"));
+			return;
 		}
-		if (GetLocalRole() != ROLE_Authority && BiteWeapon->GetLocalRole() != ROLE_Authority)
+		if (BiteWeapon->GetLocalRole() == ROLE_Authority)
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Repair Succeeded"));
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, TEXT("Bite Role mismatch"));
+			return;
 		}
-	}
-
-	//DEBUG Authority check
-	if (BiteWeapon->GetLocalRole() != ROLE_Authority)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("Bite role is client"));
-	}
-	if (BiteWeapon->GetLocalRole() == ROLE_Authority)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Bite claw role is authority"));
 	}
 
 	//If no weapon is currently swinging

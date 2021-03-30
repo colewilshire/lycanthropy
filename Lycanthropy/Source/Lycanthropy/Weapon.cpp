@@ -96,7 +96,7 @@ By default the player must not be swinging, or blocking
 bool AWeapon::CanSwingWeapon()
 {
 	//If we are not swinging already
-	if (bCurrentlySwinging == false && (WeaponState != EWeaponState::WS_BlockBreak || WeaponState != EWeaponState::WS_Blocking))
+	if (bCurrentlySwinging == false)
 	{
 		return true;
 	}
@@ -139,7 +139,7 @@ void AWeapon::Attack()
 				//Force it to replicate
 				ForceNetUpdate();
 
-				AttackingCharacter->MulticastPlayAnimMontage(WeaponSwingsMontage, 1.0f, "Default");
+				AttackingCharacter->MulticastPlayAnimMontage(WeaponSwingsMontage, 1.5f, "Default");
 
 				//Emppty hit lists
 				EnemiesHitOnThisSwing.Empty();

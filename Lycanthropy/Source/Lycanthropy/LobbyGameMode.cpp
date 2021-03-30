@@ -58,6 +58,6 @@ void ALobbyGameMode::StartGame()
 	UWorld* World = GetWorld();
 	if (!ensure(World != nullptr)) return;
 
-	bUseSeamlessTravel = false;	//Enables a loading screen-like effect to make travel transition smoother
+	bUseSeamlessTravel = true;	//Enables a loading screen-like effect to make travel transition smoother
 	World->ServerTravel("/Game/Maps/ThirdPersonExampleMap?listen");
 }

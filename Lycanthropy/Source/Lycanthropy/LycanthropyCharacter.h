@@ -82,9 +82,9 @@ public:
 	UFUNCTION(BlueprintPure)
 	bool IsDead() const;
 
-	//Death handling
+	//Knockback Handling
 	UFUNCTION(BlueprintCallable)
-	void HandleDeath();
+	void Knockback();
 
 	UPROPERTY(Replicated, BlueprintReadWrite, Category = Player)
 	AWeapon* LeftClawWeapon;
@@ -107,6 +107,22 @@ public:
 
 	//Last enemy character that damaged character
 	ALycanthropyCharacter* LastContact;
+
+	//Montage that is played when vampires are hit by standard attacks from the front
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Animations)
+	class UAnimMontage* FrontHitMontage;
+
+	//Montage that is played when vampires are hit by standard attacks from the back
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Animations)
+	class UAnimMontage* BackHitMontage;
+
+	//Montage that is played when vampires are hit by heavy attacks from the back
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Animations)
+	class UAnimMontage* FrontKnockbackMontage;
+
+	//Montage that is played when vampires are hit by heavy attacks from the back
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Animations)
+	class UAnimMontage* BackKnockbackMontage;
 
 protected:
 	//Max non-sprint speed
