@@ -406,9 +406,12 @@ void ALycanthropyCharacter::LeftClawAttack()
 	}
 
 	//If no weapon is currently swinging
-	if (LeftClawWeapon->CanSwingWeapon() && RightClawWeapon->CanSwingWeapon() && BiteWeapon->CanSwingWeapon())
+	if (LeftClawWeapon != nullptr && RightClawWeapon != nullptr && BiteWeapon != nullptr)
 	{
-		LeftClawWeapon->Attack();
+		if (LeftClawWeapon->CanSwingWeapon() && RightClawWeapon->CanSwingWeapon() && BiteWeapon->CanSwingWeapon())
+		{
+			LeftClawWeapon->Attack();
+		}
 	}
 }
 
@@ -430,9 +433,12 @@ void ALycanthropyCharacter::RightClawAttack()
 	}
 
 	//If no weapon is currently swinging
-	if (LeftClawWeapon->CanSwingWeapon() && RightClawWeapon->CanSwingWeapon() && BiteWeapon->CanSwingWeapon())
+	if (LeftClawWeapon != nullptr && RightClawWeapon != nullptr && BiteWeapon != nullptr)
 	{
-		RightClawWeapon->Attack();
+		if (LeftClawWeapon->CanSwingWeapon() && RightClawWeapon->CanSwingWeapon() && BiteWeapon->CanSwingWeapon())
+		{
+			RightClawWeapon->Attack();
+		}
 	}
 }
 
@@ -454,8 +460,11 @@ void ALycanthropyCharacter::BiteAttack()
 	}
 
 	//If no weapon is currently swinging
-	if (LeftClawWeapon->CanSwingWeapon() && RightClawWeapon->CanSwingWeapon() && BiteWeapon->CanSwingWeapon())
+	if (LeftClawWeapon != nullptr && RightClawWeapon != nullptr && BiteWeapon != nullptr)
 	{
-		BiteWeapon->Attack();
+		if (LeftClawWeapon->CanSwingWeapon() && RightClawWeapon->CanSwingWeapon() && BiteWeapon->CanSwingWeapon())
+		{
+			BiteWeapon->Attack();
+		}
 	}
 }
