@@ -86,13 +86,13 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void HandleDeath();
 
-	UPROPERTY(Replicated, BlueprintReadOnly, Category = Player)
+	UPROPERTY(Replicated, BlueprintReadWrite, Category = Player)
 	AWeapon* LeftClawWeapon;
 
-	UPROPERTY(Replicated, BlueprintReadOnly, Category = Player)
+	UPROPERTY(Replicated, BlueprintReadWrite, Category = Player)
 	AWeapon* RightClawWeapon;
 
-	UPROPERTY(Replicated, BlueprintReadOnly, Category = Player)
+	UPROPERTY(Replicated, BlueprintReadWrite, Category = Player)
 	AWeapon* BiteWeapon;
 
 	//Character Typea, for determining ally relationships

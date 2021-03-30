@@ -19,7 +19,7 @@ void ALycanthropyGameMode::BeginPlay()
 {
 	Super::BeginPlay();
 
-	ReparentWeapons();
+	//ReparentWeapons();
 }
 
 //Reassign authority of weapons to the parents that spawned them

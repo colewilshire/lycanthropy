@@ -104,7 +104,11 @@ void ALycanthropyCharacter::BeginPlay()
 	CurrentHealth = MaxHealth;
 
 	//Spawn default weapon
-	SpawnWeapons();
+	//SpawnWeapons();
+
+	//LeftClawWeapon = Cast<AWeapon>(GetMesh()->GetChildComponent(0));
+	//RightClawWeapon = Cast<AWeapon>(GetMesh()->GetChildComponent(1));
+	//BiteWeapon = Cast<AWeapon>(GetMesh()->GetChildComponent(2));
 
 	if (GetLocalRole() == ROLE_Authority)
 	{
