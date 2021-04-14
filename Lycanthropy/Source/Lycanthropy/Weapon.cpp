@@ -139,6 +139,14 @@ void AWeapon::Attack()
 				//Force it to replicate
 				ForceNetUpdate();
 
+				//if (AttackingCharacter->bIsHeavyAttacking)
+				//{
+				//	AttackingCharacter->MulticastPlayAnimMontage(WeaponSwingsMontage, 0.5f, "Default");
+				//}
+				//else
+				//{
+				//	AttackingCharacter->MulticastPlayAnimMontage(WeaponSwingsMontage, 1.5f, "Default");
+				//}
 				AttackingCharacter->MulticastPlayAnimMontage(WeaponSwingsMontage, 1.5f, "Default");
 
 				//Emppty hit lists
@@ -222,6 +230,7 @@ void AWeapon::AttackEnd()
 
 	bPerformTracing = false;
 	bCurrentlySwinging = false;
+	//Cast<ALycanthropyCharacter>(GetOwner())->bIsHeavyAttacking = false;
 	EnemiesHitOnThisSwing.Empty();
 }
 

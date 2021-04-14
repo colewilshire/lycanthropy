@@ -11,6 +11,7 @@
 #include "Net/UnrealNetwork.h"
 #include "Engine/Engine.h"
 #include "Kismet/GameplayStatics.h"
+#include "TimerManager.h"
 
 #include "LycanthropyGameInstance.h"
 #include "Weapon.h"
@@ -73,6 +74,7 @@ void ALycanthropyCharacter::SetupPlayerInputComponent(class UInputComponent* Pla
 	PlayerInputComponent->BindAction("StartSprinting", IE_Pressed, this, &ALycanthropyCharacter::StartSprinting); // Bind sprinting to pressing shift
 	PlayerInputComponent->BindAction("StopSprinting", IE_Released, this, &ALycanthropyCharacter::StopSprinting); // Bind stop sprinting to lifting off shift
 
+	//PlayerInputComponent->BindAction("SetHeavyAttackTimer", IE_Pressed, this, &ALycanthropyCharacter::SetHeavyAttackTimer);	// Set timer that indicates a heavy attack when any attack button is pressed
 	PlayerInputComponent->BindAction("LeftClawAttack", IE_Pressed, this, &ALycanthropyCharacter::LeftClawAttack); // Bind left claw attack to left mouse click
 	PlayerInputComponent->BindAction("RightClawAttack", IE_Pressed, this, &ALycanthropyCharacter::RightClawAttack); // Bind right claw attack to right mouse click
 	PlayerInputComponent->BindAction("BiteAttack", IE_Pressed, this, &ALycanthropyCharacter::BiteAttack); // Bind bite attack to middle mouse click
@@ -299,19 +301,20 @@ bool ALycanthropyCharacter::IsDead() const
 //Knockback handling
 void ALycanthropyCharacter::Knockback()
 {
+	/*
+	if (CharacterType == "Vampire" && SecondaryType != "Tank")
+	{
+		MulticastPlayAnimMontage(FrontKnockbackMontage, 1.0f, "Default");
+	}
+	else
+	{
+		MulticastPlayAnimMontage(FrontHitMontage, 1.0f, "Default");
+	}
+	*/
+
 	if (CharacterType == "Vampire")
 	{
-		/*
-		StopAnimMontage(LeftClawWeapon->WeaponSwingsMontage);
-		LeftClawWeapon->AttackEnd();
-		StopAnimMontage(RightClawWeapon->WeaponSwingsMontage);
-		RightClawWeapon->AttackEnd();
-		StopAnimMontage(BiteWeapon->WeaponSwingsMontage);
-		BiteWeapon->AttackEnd();
-		MulticastPlayAnimMontage(FrontKnockbackMontage, 1.0f, "Default");
-		*/
-
-		MulticastPlayAnimMontage(FrontKnockbackMontage, 1.0f, "Default");
+		MulticastPlayAnimMontage(FrontHitMontage, 1.0f, "Default");
 	}
 }
 
@@ -386,6 +389,18 @@ void ALycanthropyCharacter::ServerStartSprinting_Implementation()
 void ALycanthropyCharacter::ServerStopSprinting_Implementation()
 {
 	StopSprinting();
+}
+
+//Set timer that determines whether or not an attack is a heavy attack
+void ALycanthropyCharacter::SetHeavyAttackTimer()
+{
+	bIsHeavyAttacking = false;	//Reset heavy attacking boolean to default false
+	GetWorldTimerManager().SetTimer(HeavyAttackTimer, this, &ALycanthropyCharacter::SetIsHeavyAttacking, 1);	//Set heavy attacking boolean to true if button held for 1 second
+}
+
+void ALycanthropyCharacter::SetIsHeavyAttacking()
+{
+	bIsHeavyAttacking = true;
 }
 
 void ALycanthropyCharacter::LeftClawAttack()

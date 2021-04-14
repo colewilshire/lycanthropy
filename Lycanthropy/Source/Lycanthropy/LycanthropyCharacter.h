@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "TimerManager.h"
 
 #include "weapon.h"
 
@@ -70,6 +71,9 @@ public:
 	void ServerSetWeaponOwner(AWeapon* ClientWeapon, ALycanthropyCharacter* NewOwner);
 
 	//Attack methods
+	void SetHeavyAttackTimer();
+	void SetIsHeavyAttacking();
+	bool bIsHeavyAttacking = 0;
 	void LeftClawAttack();
 	void RightClawAttack();
 	void BiteAttack();
@@ -210,5 +214,7 @@ private:
 
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<AWeapon> BiteWeaponClass;
+
+	FTimerHandle HeavyAttackTimer;
 };
 
