@@ -11,6 +11,7 @@
 
 #include "MenuSystem/MainMenu.h"
 #include "MenuSystem/MenuWidget.h"
+#include "MenuSystem/UIWidget.h"
 
 const static FName SESSION_NAME = NAME_GameSession;	//NAME_GameSession is an Unreal enum for session name which will work across any version of Unreal
 const static FName SERVER_NAME_SETTINGS_KEY = TEXT("ServerName");
@@ -27,6 +28,11 @@ ULycanthropyGameInstance::ULycanthropyGameInstance(const FObjectInitializer& Obj
 	ConstructorHelpers::FClassFinder<UUserWidget> InGameMenuBPClass(TEXT("/Game/MenuSystem/WBP_InGameMenu"));
 	if (!ensure(InGameMenuBPClass.Class != nullptr)) return;
 	InGameMenuClass = InGameMenuBPClass.Class;
+
+	//Used for finding a Blueprint class for reference. Must be placed in the constructor.
+	ConstructorHelpers::FClassFinder<UUserWidget> UIBPClass(TEXT("/Game/MenuSystem/WBP_UI"));
+	if (!ensure(UIBPClass.Class != nullptr)) return;
+	UIClass = UIBPClass.Class;
 }
 
 void ULycanthropyGameInstance::Init()
@@ -86,6 +92,18 @@ void ULycanthropyGameInstance::InGameLoadMenu()
 	//
 	InGameMenu->Setup();
 	InGameMenu->SetMenuInterface(this);
+}
+
+void ULycanthropyGameInstance::ShowUI()
+{
+	//Get menu class from Blueprint
+	if (!ensure(UIClass != nullptr)) return;	//Protection from pointer being null causing editor crash
+	UUIWidget* UI = CreateWidget<UUIWidget>(this, UIClass);
+
+	//
+	UI->Setup();
+	GetWorld()->GetFirstLocalPlayerFromController();
+	//UI->SetUIInterface(this);
 }
 
 void ULycanthropyGameInstance::Host(FString ServerName)

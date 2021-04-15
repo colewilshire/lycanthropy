@@ -22,7 +22,7 @@ class LYCANTHROPY_API IMenuInterface
 
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
-	virtual void Host(FString ServerName) = 0;	//Setting a virtual function equal to 0 means it will be implmeneted by a interface's child, not the interfaceitself
+	virtual void Host(FString ServerName) = 0;	//Setting a virtual function equal to 0 means it will be implmeneted by a interface's child, not the interface itself
 	virtual void Join(uint32 Index) = 0;
 	virtual void LoadMainMenu() = 0;
 	virtual void RefreshServerList() = 0;

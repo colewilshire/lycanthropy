@@ -8,6 +8,7 @@
 #include "Interfaces/OnlineSessionInterface.h"
 
 #include "MenuSystem/MenuInterface.h"
+#include "MenuSystem/UIInterface.h"
 #include "LycanthropyGameInstance.generated.h"
 
 /**
@@ -30,6 +31,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void InGameLoadMenu();
 
+	UFUNCTION(BlueprintCallable)
+	void ShowUI();
+
 	//Console commands (Exec)
 	UFUNCTION(Exec)
 	void Host(FString ServerName) override;
@@ -49,8 +53,9 @@ public:
 	int NumBarrierVampires = 0;
 
 private:
-	TSubclassOf<class UUserWidget> MenuClass;	//UUserWidget requires adding (UMG Unreal Motion Graphics) in PuzzlePlatforms.Build.cs to PublicDependencyModuleNames. See Section 2, video 3 (video 26) for help.
+	TSubclassOf<class UUserWidget> MenuClass;	//UUserWidget requires adding (UMG Unreal Motion Graphics) in Lycanthropy.Build.cs to PublicDependencyModuleNames. See Section 2, video 3 (video 26) for help.
 	TSubclassOf<class UUserWidget> InGameMenuClass;
+	TSubclassOf<class UUserWidget> UIClass;
 
 	class UMainMenu* Menu;
 

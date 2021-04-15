@@ -7,6 +7,7 @@
 #include "TimerManager.h"
 
 #include "weapon.h"
+#include "MenuSystem/UIWidget.h"
 
 #include "LycanthropyCharacter.generated.h"
 
@@ -112,6 +113,9 @@ public:
 	//Last enemy character that damaged character
 	ALycanthropyCharacter* LastContact;
 
+	//Player's UI Object
+	UUIWidget* UserInterface = nullptr;
+
 	//Montage that is played when vampires are hit by standard attacks from the front
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Animations)
 	class UAnimMontage* FrontHitMontage;
@@ -183,11 +187,11 @@ protected:
 	void ServerStopSprinting();
 
 	//Max health
-	UPROPERTY(EditDefaultsOnly, Category = "Health")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Health")
 	float MaxHealth;
 
 	//Current Health
-	UPROPERTY(ReplicatedUsing = OnRep_CurrentHealth)
+	UPROPERTY(ReplicatedUsing = OnRep_CurrentHealth, EditAnywhere, BlueprintReadOnly)
 	float CurrentHealth;
 
 	//RepNotify for changes made to current health
