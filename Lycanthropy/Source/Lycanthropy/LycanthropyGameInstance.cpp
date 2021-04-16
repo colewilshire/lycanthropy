@@ -100,10 +100,20 @@ void ULycanthropyGameInstance::ShowUI()
 	if (!ensure(UIClass != nullptr)) return;	//Protection from pointer being null causing editor crash
 	UUIWidget* UI = CreateWidget<UUIWidget>(this, UIClass);
 
-	//
+	//Create UI
 	UI->Setup();
-	GetWorld()->GetFirstLocalPlayerFromController();
+	//GetWorld()->GetFirstLocalPlayerFromController();
 	//UI->SetUIInterface(this);
+}
+
+void ULycanthropyGameInstance::KillUI()
+{
+	//Get menu class from Blueprint
+	if (!ensure(UIClass != nullptr)) return;	//Protection from pointer being null causing editor crash
+	UUIWidget* UI = CreateWidget<UUIWidget>(this, UIClass);
+
+	//Tear down UI
+	UI->Teardown();
 }
 
 void ULycanthropyGameInstance::Host(FString ServerName)

@@ -34,6 +34,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void ShowUI();
 
+	UFUNCTION(BlueprintCallable)
+	void KillUI();
+
 	//Console commands (Exec)
 	UFUNCTION(Exec)
 	void Host(FString ServerName) override;
@@ -43,6 +46,7 @@ public:
 
 	void StartSession();
 
+	UFUNCTION(BlueprintCallable)
 	virtual void LoadMainMenu() override;
 
 	void RefreshServerList() override;
@@ -51,6 +55,9 @@ public:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
 	int NumBarrierVampires = 0;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
+	int NumPlayers = 0;
 
 private:
 	TSubclassOf<class UUserWidget> MenuClass;	//UUserWidget requires adding (UMG Unreal Motion Graphics) in Lycanthropy.Build.cs to PublicDependencyModuleNames. See Section 2, video 3 (video 26) for help.

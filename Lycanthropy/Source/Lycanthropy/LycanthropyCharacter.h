@@ -190,9 +190,17 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Health")
 	float MaxHealth;
 
+	//Max health
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Health")
+	float MaxSpecial;
+
 	//Current Health
 	UPROPERTY(ReplicatedUsing = OnRep_CurrentHealth, EditAnywhere, BlueprintReadOnly)
 	float CurrentHealth;
+
+	//Current Special
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	float CurrentSpecial = 0;
 
 	//RepNotify for changes made to current health
 	UFUNCTION()
