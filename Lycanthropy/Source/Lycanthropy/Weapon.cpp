@@ -199,6 +199,17 @@ void AWeapon::ToggleTracing()
 
 }
 
+/*Runs on client, plays the impact effects for the client*/
+void AWeapon::ClientPlayImpactFX_Implementation(FHitTraceInfo HitInfo)
+{
+	PlayImpactEffects(HitInfo.FXToPlay, HitInfo.HitLocation);
+}
+
+bool AWeapon::ClientPlayImpactFX_Validate(FHitTraceInfo HitInfo)
+{
+	return true;
+}
+
 /*IsSwinging
 returns true if the player is currently swinging, false if he is not swinging or has initiated a swing
 */
@@ -409,7 +420,7 @@ void AWeapon::Tick(float DeltaTime)
 								{
 									//Deal damage
 									UGameplayStatics::ApplyPointDamage(HitActor, DamageToDeal, FVector(0, 0, 0), MeshHitData, MyOwner->GetInstigatorController(), MyOwner, DamageType);
-									//Char->MulticastPlayReplicatedSound(false, ImpactFleshSound);
+									Char->MulticastPlayReplicatedSound(false, ImpactFleshSound);
 								}
 
 								APlayerController* PC = Cast<APlayerController>(MyOwner->GetController());
@@ -421,7 +432,7 @@ void AWeapon::Tick(float DeltaTime)
 								}
 
 								//Play the impact effects on the exact point our trace hit
-								//PlayImpactEffects(EFXTypes::FXT_HitFlesh, MeshHitData.ImpactPoint);
+								PlayImpactEffects(EFXTypes::FXT_HitFlesh, MeshHitData.ImpactPoint);
 
 								if (DebugWeaponDrawing > 0)
 								{
@@ -432,7 +443,7 @@ void AWeapon::Tick(float DeltaTime)
 								{
 									HitTraceInfo.HitLocation = MeshHitData.ImpactPoint;
 									//HitTraceInfo.SurfaceType = SurfaceType;
-									//HitTraceInfo.FXToPlay = EFXTypes::FXT_HitFlesh;
+									HitTraceInfo.FXToPlay = EFXTypes::FXT_HitFlesh;
 								}
 
 							}
@@ -488,14 +499,15 @@ void AWeapon::DealDamage(APawn* DamageInstigator, AActor* ActorToDmg, float Dama
 	//Apply damage to the actor we have hit
 	UGameplayStatics::ApplyPointDamage(ActorToDmg, Damage, HitInfo.Location, HitInfo, DamageInstigator->GetInstigatorController(), DamageInstigator, DamageType);
 	//play the impact effects locally
-	//PlayImpactEffects(EFXTypes::FXT_HitFlesh, HitInfo.ImpactPoint);
+	PlayImpactEffects(EFXTypes::FXT_HitFlesh, HitInfo.ImpactPoint);
 	//replicate
 	HitTraceInfo.HitLocation = HitInfo.ImpactPoint;
+	//Char->ImpactLocation = HitInfo.ImpactPoint;
 	//HitTraceInfo.SurfaceType = SurfaceTyp;
-	//HitTraceInfo.FXToPlay = EFXTypes::FXT_HitFlesh;
+	HitTraceInfo.FXToPlay = EFXTypes::FXT_HitFlesh;
 
 	//replicate the flesh hit sound
-	//Char->MulticastPlayReplicatedSound(false, ImpactFleshSound);
+	Char->MulticastPlayReplicatedSound(false, ImpactFleshSound);
 }
 
 void AWeapon::ServerDealDamage_Implementation(APawn* DamageInstigator, AActor* ActorToDmg, float Damage, FHitResult HitInfo)
@@ -510,7 +522,42 @@ bool AWeapon::ServerDealDamage_Validate(APawn* DamageInstigator, AActor* ActorTo
 
 void AWeapon::OnRep_HitTrace()
 {
-	//PlayImpactEffects(HitTraceInfo.FXToPlay, HitTraceInfo.HitLocation);
+	PlayImpactEffects(HitTraceInfo.FXToPlay, HitTraceInfo.HitLocation);
+}
+
+void AWeapon::PlayImpactEffects(EFXTypes FXToPlay, FVector ImpactLoc)
+{
+	//Play the appropiate particle system based on the EFXTypes given
+	switch (FXToPlay)
+	{
+
+	case EFXTypes::FXT_HitFlesh:
+	{
+		UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ImpactFlesh, ImpactLoc, ImpactLoc.Rotation(), true);
+		break;
+	}
+
+	case EFXTypes::FXT_HitWorld:
+	{
+		UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ImpactWorldFX, ImpactLoc, ImpactLoc.Rotation(), true);
+		break;
+	}
+
+	case EFXTypes::FXT_HitSword:
+	{
+		UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ImpactSwordFX, ImpactLoc, ImpactLoc.Rotation(), true);
+		break;
+	}
+
+	case EFXTypes::FXT_HitAbsorb:
+	{
+		UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ImpactSwordFX, ImpactLoc, ImpactLoc.Rotation(), true);
+		break;
+	}
+
+	}
+
+
 }
 
 void AWeapon::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

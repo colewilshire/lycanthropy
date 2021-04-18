@@ -19,6 +19,17 @@ enum class EWeaponState : uint8
 	WS_None
 };
 
+UENUM(BlueprintType)
+enum EFXTypes
+{
+	FXT_Ricochet,
+	FXT_None,
+	FXT_HitSword,
+	FXT_HitAbsorb,
+	FXT_HitWorld,
+	FXT_HitFlesh
+};
+
 // Contains information of a single hitscan weapon linetrace
 USTRUCT()
 struct FHitTraceInfo
@@ -30,8 +41,8 @@ public:
 	//UPROPERTY()
 	//TEnumAsByte<EPhysicalSurface> SurfaceType;
 
-	//UPROPERTY()
-	//TEnumAsByte<EFXTypes> FXToPlay;
+	UPROPERTY()
+	TEnumAsByte<EFXTypes> FXToPlay;
 
 	UPROPERTY()
 	FVector_NetQuantize HitLocation;
@@ -61,6 +72,40 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Animations)
 	class UAnimMontage* RicochetMontage;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = FX)
+	class UParticleSystem* ImpactFlesh;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = FX)
+	class UParticleSystem* ImpactWorldFX;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = FX)
+	class UParticleSystem* ImpactSwordFX;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = FX)
+	class USoundCue* ImpactFleshSound;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = FX)
+	class USoundCue* BlockStartSound;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = FX)
+	class USoundCue* BlockStopSound;
+
+	/*Sound to play when we get hit while blocking*/
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = FX)
+	class USoundCue* BlockAbsorbSound;
+
+	/*Sound to play whatever our weapon hits world-geometry*/
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = FX)
+	class USoundCue* RicochetSound;
+
+	/*Sound to play as soon as we begin swinging*/
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = FX)
+	class USoundCue* SwordSwingSound;
+
+	/*Sound to play when our sword hits another sword*/
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = FX)
+	class USoundCue* SwordClashSound;
+
 	//Attack
 	void Attack();
 
@@ -78,6 +123,8 @@ public:
 	//Called by client to make a call on the server to deal damage to an actor
 	UFUNCTION(Server, Reliable, WithValidation)
 	void ServerDealDamage(APawn* DamageInstigator, AActor* ActorToDmg, float Dmg, FHitResult HitInfo);
+
+	void PlayImpactEffects(EFXTypes FXToPlay, FVector ImpactLoc);
 
 	//Check to see if an enemy has been hurt yet during this attack
 	bool CheckHurtEnemies(ACharacter* HurtChar);
@@ -152,6 +199,9 @@ public:
 
 	UFUNCTION(BlueprintImplementableEvent, Category = Weapon)
 	void OnHit(FHitResult HitInf);
+
+	UFUNCTION(Client, Reliable, WithValidation)
+	void ClientPlayImpactFX(FHitTraceInfo HitInfo);
 
 	void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 

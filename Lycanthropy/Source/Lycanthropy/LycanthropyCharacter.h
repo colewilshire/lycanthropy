@@ -53,6 +53,12 @@ public:
 	UFUNCTION(NetMulticast, Reliable)
 	void MulticastPlayDeathRagdoll();
 
+	UFUNCTION(Server, Reliable, WithValidation)
+	void ServerPlayReplicatedSound(bool b3DSound, USoundBase* SoundToPlay);
+
+	UFUNCTION(NetMulticast, Unreliable)
+	void MulticastPlayReplicatedSound(bool b3DSound, USoundBase* SoundToPlay);
+
 	/** Response to health being updated. Called on the server immediately after modification, and on clients in response to a RepNotify*/
 	void OnHealthUpdate();
 
@@ -131,6 +137,9 @@ public:
 	//Montage that is played when vampires are hit by heavy attacks from the back
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Animations)
 	class UAnimMontage* BackKnockbackMontage;
+
+	//UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	//FVector ImpactLocation;
 
 protected:
 	//Max non-sprint speed

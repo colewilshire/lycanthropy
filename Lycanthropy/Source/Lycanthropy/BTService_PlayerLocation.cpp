@@ -61,6 +61,9 @@ void UBTService_PlayerLocation::TickNode(UBehaviorTreeComponent& OwnerComp, uint
 				TargetPawn = Character;
 			}
 		}
+
+		//Return early if TargetPawn is nullptr, as this causes a crash when the last werewolf character dies otherwise
+		if (TargetPawn == nullptr) { return; }
 	}
 
 	OwnerComp.GetBlackboardComponent()->SetValueAsVector(GetSelectedBlackboardKey(), TargetPawn->GetActorLocation());

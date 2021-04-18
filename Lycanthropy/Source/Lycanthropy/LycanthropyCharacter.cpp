@@ -12,6 +12,7 @@
 #include "Engine/Engine.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "Particles/ParticleSystemComponent.h"
 
 #include "LycanthropyGameInstance.h"
 #include "Weapon.h"
@@ -114,11 +115,11 @@ void ALycanthropyCharacter::BeginPlay()
 
 	if (GetLocalRole() == ROLE_Authority)
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, TEXT("My role is Authority"));
+		//GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, TEXT("My role is Authority"));
 	}
 	if (GetLocalRole() != ROLE_Authority)
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("My role is Client"));
+		//GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Yellow, TEXT("My role is Client"));
 	}
 }
 
@@ -225,6 +226,21 @@ void ALycanthropyCharacter::MulticastStopCurrentMontage_Implementation()
 	StopAnimMontage(GetCurrentMontage());
 }
 
+void ALycanthropyCharacter::ServerPlayReplicatedSound_Implementation(bool b3DSound, USoundBase* SoundToPlay)
+{
+	MulticastPlayReplicatedSound(b3DSound, SoundToPlay);
+}
+
+bool ALycanthropyCharacter::ServerPlayReplicatedSound_Validate(bool b3DSound, USoundBase* SoundToPlay)
+{
+	return true;
+}
+
+void ALycanthropyCharacter::MulticastPlayReplicatedSound_Implementation(bool b3DSound, USoundBase* SoundToPlay)
+{
+	UGameplayStatics::PlaySound2D(GetWorld(), SoundToPlay);
+}
+
 void ALycanthropyCharacter::MulticastPlayDeathRagdoll_Implementation()
 {
 	GetMesh()->SetCollisionProfileName("Ragdoll");
@@ -237,20 +253,20 @@ void ALycanthropyCharacter::OnHealthUpdate()
 	if (IsLocallyControlled())
 	{
 		FString healthMessage = FString::Printf(TEXT("You now have %f health remainging."), CurrentHealth);
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue, healthMessage);
+		//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue, healthMessage);
 
 		if (CurrentHealth <= 0)
 		{
 			FString deathMessage = FString::Printf(TEXT("You have been killed."));
-			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, deathMessage);
+			//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, deathMessage);
 		}
 	}
 
-	//SeverSpecificFunctionality
+	//Server Specific Functionality
 	if (GetLocalRole() == ROLE_Authority)
 	{
 		FString healthMessage = FString::Printf(TEXT("%s now has %f health remaining."), *GetFName().ToString(), CurrentHealth);
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue, healthMessage);
+		//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue, healthMessage);
 	}
 
 	//Functions that occur on all machines. 
@@ -281,11 +297,24 @@ float ALycanthropyCharacter::TakeDamage(float DamageAmount, struct FDamageEvent 
 
 	UE_LOG(LogTemp, Warning, TEXT("Health left %F"), CurrentHealth);
 
+	/*
 	//Death handling
-	//if (IsDead())
-	//{
-		//HandleDeath();
-	//}
+	if (IsDead())
+	{
+		if (CharacterType == "Vampire")
+		{
+			//Cast game instance to lycanthropy game instance and cast event instigator controller to player controller
+			ULycanthropyGameInstance* GameInstance = Cast<ULycanthropyGameInstance>(this->GetGameInstance());
+			//if (GameInstance == nullptr) { return; }
+
+			APlayerController* Attacker = Cast<APlayerController>(EventInstigator);
+			//if (Instigator == nullptr) { return; }
+
+			//Increment the kill counter in the proper slot for the given player controller
+			GameInstance->KillCount[UGameplayStatics::GetPlayerControllerID(Attacker)]++;
+		}
+	}
+	*/
 	
 	//Deliver knockback
 	Knockback();
@@ -410,12 +439,12 @@ void ALycanthropyCharacter::LeftClawAttack()
 	{
 		if (LeftClawWeapon == nullptr)
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, TEXT("Left Claw Weapon is nullptr"));
+			//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, TEXT("Left Claw Weapon is nullptr"));
 			return;
 		}
 		if (LeftClawWeapon->GetLocalRole() == ROLE_Authority)
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, TEXT("Left Claw Role mismatch"));
+			//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, TEXT("Left Claw Role mismatch"));
 			return;
 		}
 	}
@@ -437,12 +466,12 @@ void ALycanthropyCharacter::RightClawAttack()
 	{
 		if (RightClawWeapon == nullptr)
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, TEXT("Right Claw Weapon is nullptr"));
+			//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, TEXT("Right Claw Weapon is nullptr"));
 			return;
 		}
 		if (RightClawWeapon->GetLocalRole() == ROLE_Authority)
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, TEXT("Right Claw Role mismatch"));
+			//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, TEXT("Right Claw Role mismatch"));
 			return;
 		}
 	}
@@ -464,12 +493,12 @@ void ALycanthropyCharacter::BiteAttack()
 	{
 		if (BiteWeapon == nullptr)
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, TEXT("Bite Weapon is nullptr"));
+			//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, TEXT("Bite Weapon is nullptr"));
 			return;
 		}
 		if (BiteWeapon->GetLocalRole() == ROLE_Authority)
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, TEXT("Bite Role mismatch"));
+			//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::White, TEXT("Bite Role mismatch"));
 			return;
 		}
 	}
