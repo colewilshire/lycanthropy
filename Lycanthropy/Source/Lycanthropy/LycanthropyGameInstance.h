@@ -59,6 +59,9 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
 	int NumPlayers = 0;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
+	TArray<int32> KillCount;
+
 private:
 	TSubclassOf<class UUserWidget> MenuClass;	//UUserWidget requires adding (UMG Unreal Motion Graphics) in Lycanthropy.Build.cs to PublicDependencyModuleNames. See Section 2, video 3 (video 26) for help.
 	TSubclassOf<class UUserWidget> InGameMenuClass;

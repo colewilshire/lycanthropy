@@ -44,7 +44,7 @@ public:
 	UFUNCTION(NetMulticast, Reliable)
 	void MulticastSetWeaponOwner(AWeapon* ClientWeapon, ALycanthropyCharacter* NewOwner);
 
-	UFUNCTION(NetMulticast, Reliable)
+	UFUNCTION(NetMulticast, Reliable, BlueprintCallable)
 	void MulticastPlayAnimMontage(class UAnimMontage* AnimMontage, float InPlayRate, FName StartSectionName);
 
 	UFUNCTION(NetMulticast, Reliable)
