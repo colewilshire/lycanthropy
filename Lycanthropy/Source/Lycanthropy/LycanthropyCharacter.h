@@ -56,8 +56,17 @@ public:
 	UFUNCTION(Server, Reliable, WithValidation)
 	void ServerPlayReplicatedSound(bool b3DSound, USoundBase* SoundToPlay);
 
-	UFUNCTION(NetMulticast, Unreliable)
+	UFUNCTION(NetMulticast, Unreliable, BlueprintCallable)
 	void MulticastPlayReplicatedSound(bool b3DSound, USoundBase* SoundToPlay);
+
+	UFUNCTION(NetMulticast, Unreliable, BlueprintCallable)
+	void MulticastSpawnReplicatedSound(bool b3DSound, USoundBase* SoundToPlay);
+
+	UFUNCTION(NetMulticast, Unreliable, BlueprintCallable)
+	void MulticastDespawnReplicatedSound(bool b3DSound, USoundBase* SoundToPlay);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UAudioComponent* MusicComponent = nullptr;
 
 	/** Response to health being updated. Called on the server immediately after modification, and on clients in response to a RepNotify*/
 	void OnHealthUpdate();

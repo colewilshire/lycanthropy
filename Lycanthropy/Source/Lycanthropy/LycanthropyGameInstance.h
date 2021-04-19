@@ -32,6 +32,12 @@ public:
 	void InGameLoadMenu();
 
 	UFUNCTION(BlueprintCallable)
+	void EndgameLoadMenu();
+
+	UFUNCTION(BlueprintCallable)
+	void EndgameLoadMenuDefeat();
+
+	UFUNCTION(BlueprintCallable)
 	void ShowUI();
 
 	UFUNCTION(BlueprintCallable)
@@ -62,9 +68,17 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
 	TArray<int32> KillCount;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
+	bool MusicOn = 0;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
+	bool PlaythroughIsSucess = 0;
+
 private:
 	TSubclassOf<class UUserWidget> MenuClass;	//UUserWidget requires adding (UMG Unreal Motion Graphics) in Lycanthropy.Build.cs to PublicDependencyModuleNames. See Section 2, video 3 (video 26) for help.
 	TSubclassOf<class UUserWidget> InGameMenuClass;
+	TSubclassOf<class UUserWidget> EndgameMenuClass;
+	TSubclassOf<class UUserWidget> EndgameMenuDefeatClass;
 	TSubclassOf<class UUserWidget> UIClass;
 
 	class UMainMenu* Menu;

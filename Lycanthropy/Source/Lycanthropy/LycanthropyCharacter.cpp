@@ -241,6 +241,16 @@ void ALycanthropyCharacter::MulticastPlayReplicatedSound_Implementation(bool b3D
 	UGameplayStatics::PlaySound2D(GetWorld(), SoundToPlay);
 }
 
+void ALycanthropyCharacter::MulticastSpawnReplicatedSound_Implementation(bool b3DSound, USoundBase* SoundToPlay)
+{
+	MusicComponent = UGameplayStatics::SpawnSound2D(GetWorld(), SoundToPlay, .25, 1, 0, nullptr, false, false);
+}
+
+void ALycanthropyCharacter::MulticastDespawnReplicatedSound_Implementation(bool b3DSound, USoundBase* SoundToPlay)
+{
+	
+}
+
 void ALycanthropyCharacter::MulticastPlayDeathRagdoll_Implementation()
 {
 	GetMesh()->SetCollisionProfileName("Ragdoll");

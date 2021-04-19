@@ -160,6 +160,12 @@ void AWeapon::Attack()
 			case EWeaponState::WS_None:
 				break;
 			}
+
+			if (bCurrentlySwinging)
+			{
+				//play the sword swing sound
+				AttackingCharacter->MulticastPlayReplicatedSound(false, SwordSwingSound);
+			}
 		}
 	}
 }

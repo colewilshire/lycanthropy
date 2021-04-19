@@ -30,6 +30,16 @@ ULycanthropyGameInstance::ULycanthropyGameInstance(const FObjectInitializer& Obj
 	InGameMenuClass = InGameMenuBPClass.Class;
 
 	//Used for finding a Blueprint class for reference. Must be placed in the constructor.
+	ConstructorHelpers::FClassFinder<UUserWidget> EndgameMenuBPClass(TEXT("/Game/MenuSystem/WBP_EndgameMenu"));
+	if (!ensure(EndgameMenuBPClass.Class != nullptr)) return;
+	EndgameMenuClass = EndgameMenuBPClass.Class;
+
+	//Used for finding a Blueprint class for reference. Must be placed in the constructor.
+	ConstructorHelpers::FClassFinder<UUserWidget> EndgameMenuDefeatBPClass(TEXT("/Game/MenuSystem/WBP_EndgameMenuDefeat"));
+	if (!ensure(EndgameMenuDefeatBPClass.Class != nullptr)) return;
+	EndgameMenuDefeatClass = EndgameMenuDefeatBPClass.Class;
+
+	//Used for finding a Blueprint class for reference. Must be placed in the constructor.
 	ConstructorHelpers::FClassFinder<UUserWidget> UIBPClass(TEXT("/Game/MenuSystem/WBP_UI"));
 	if (!ensure(UIBPClass.Class != nullptr)) return;
 	UIClass = UIBPClass.Class;
@@ -92,6 +102,28 @@ void ULycanthropyGameInstance::InGameLoadMenu()
 	//
 	InGameMenu->Setup();
 	InGameMenu->SetMenuInterface(this);
+}
+
+void ULycanthropyGameInstance::EndgameLoadMenu()
+{
+	//Get menu class from Blueprint
+	if (!ensure(EndgameMenuClass != nullptr)) return;	//Protection from pointer being null causing editor crash
+	UMenuWidget* EndgameMenu = CreateWidget<UMenuWidget>(this, EndgameMenuClass);
+
+	//
+	EndgameMenu->Setup();
+	EndgameMenu->SetMenuInterface(this);
+}
+
+void ULycanthropyGameInstance::EndgameLoadMenuDefeat()
+{
+	//Get menu class from Blueprint
+	if (!ensure(EndgameMenuDefeatClass != nullptr)) return;	//Protection from pointer being null causing editor crash
+	UMenuWidget* EndgameMenuDefeat = CreateWidget<UMenuWidget>(this, EndgameMenuDefeatClass);
+
+	//
+	EndgameMenuDefeat->Setup();
+	EndgameMenuDefeat->SetMenuInterface(this);
 }
 
 void ULycanthropyGameInstance::ShowUI()
