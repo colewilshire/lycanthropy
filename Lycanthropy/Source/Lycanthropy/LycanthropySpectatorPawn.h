@@ -13,7 +13,11 @@ UCLASS()
 class LYCANTHROPY_API ALycanthropySpectatorPawn : public ASpectatorPawn
 {
 	GENERATED_BODY()
-	
+
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int Kills = 0;
+
 protected:
 	// APawn interface
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
