@@ -4,6 +4,9 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/SpectatorPawn.h"
+
+#include "LycanthropyCharacter.h"
+
 #include "LycanthropySpectatorPawn.generated.h"
 
 /**
@@ -17,6 +20,9 @@ class LYCANTHROPY_API ALycanthropySpectatorPawn : public ASpectatorPawn
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	int Kills = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	ALycanthropyCharacter* FormerWerewolfCharacter = nullptr;
 
 protected:
 	// APawn interface

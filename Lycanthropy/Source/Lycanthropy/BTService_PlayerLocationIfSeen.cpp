@@ -36,7 +36,7 @@ void UBTService_PlayerLocationIfSeen::TickNode(UBehaviorTreeComponent& OwnerComp
 		ALycanthropyCharacter* Character = Cast<ALycanthropyCharacter>(ActorArray[i]);
 		if (Character == nullptr) return;
 
-		if (Character->CharacterType == "Werewolf")
+		if (Character->CharacterType == "Werewolf" && !Character->IsDead())
 		{
 			AAIController* AIController = OwnerComp.GetAIOwner();
 			if (AIController == nullptr) { return; }
@@ -56,10 +56,10 @@ void UBTService_PlayerLocationIfSeen::TickNode(UBehaviorTreeComponent& OwnerComp
 				TargetPawn = Character;
 			}
 		}
-
-		//Return early if TargetPawn is nullptr, as this causes a crash when the last werewolf character dies otherwise
-		if (TargetPawn == nullptr) { return; }
 	}
+
+	//Return early if TargetPawn is nullptr, as this causes a crash when the last werewolf character dies otherwise
+	if (TargetPawn == nullptr) { return; }
 
 	OwnerComp.GetBlackboardComponent()->SetValueAsVector(GetSelectedBlackboardKey(), TargetPawn->GetActorLocation());
 }
