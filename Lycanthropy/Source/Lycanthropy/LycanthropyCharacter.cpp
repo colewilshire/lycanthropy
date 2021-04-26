@@ -238,12 +238,12 @@ bool ALycanthropyCharacter::ServerPlayReplicatedSound_Validate(bool b3DSound, US
 
 void ALycanthropyCharacter::MulticastPlayReplicatedSound_Implementation(bool b3DSound, USoundBase* SoundToPlay)
 {
-	UGameplayStatics::PlaySound2D(GetWorld(), SoundToPlay);
+	UGameplayStatics::PlaySound2D(GetWorld(), SoundToPlay, .25, 1, 0, nullptr, false, false);
 }
 
 void ALycanthropyCharacter::MulticastSpawnReplicatedSound_Implementation(bool b3DSound, USoundBase* SoundToPlay)
 {
-	MusicComponent = UGameplayStatics::SpawnSound2D(GetWorld(), SoundToPlay, .25, 1, 0, nullptr, false, false);
+	MusicComponent = UGameplayStatics::SpawnSound2D(GetWorld(), SoundToPlay, .30, 1, 0, nullptr, false, false);
 }
 
 void ALycanthropyCharacter::MulticastDespawnReplicatedSound_Implementation(bool b3DSound, USoundBase* SoundToPlay)
